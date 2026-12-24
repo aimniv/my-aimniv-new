@@ -339,7 +339,7 @@ export const Site: React.FC<SiteProps> = ({
         <aside className="card side">
           {logo}
           <div className="photo">
-            <pre className="live-code" aria-hidden="true" dir="ltr"><span>{LIVE_CODE + '\n' + LIVE_CODE}</span></pre>
+            <pre className="live-code" aria-hidden="true" dir="ltr"><span>{LIVE_CODE + '\n' + LIVE_CODE}</span><span>{LIVE_CODE + '\n' + LIVE_CODE}</span></pre>
             <img className="portrait" src={profile.avatar} alt={profile.name} />
           </div>
           <h2 className="greet">{c.hey}<br /><span className="mark">{firstName}</span></h2>

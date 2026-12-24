@@ -29,7 +29,7 @@ html[lang="ar"] .site { font-family: 'IBM Plex Sans Arabic', 'Jost', sans-serif;
 .logo { position: relative; align-self: flex-start; background: var(--soft); padding: 0 4px; font-weight: 600; font-size: 19px; line-height: 1.25; text-transform: uppercase; border: 0; color: var(--ink); }
 .logo::before, .mark::before { content: ''; position: absolute; inset-inline-start: -2px; top: -5px; bottom: -3px; width: 2px; background: var(--brand); }
 .logo::after, .mark::after { content: ''; position: absolute; inset-inline-start: -4px; top: -8px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
-.portrait { flex: none; height: clamp(140px, 29vh, 320px); aspect-ratio: 3 / 4; border-radius: 999px; background: var(--soft); border: 1px solid rgba(249, 115, 22, .35); object-fit: cover; object-position: 62% center; position: relative; z-index: 1; box-shadow: 0 0 40px var(--surface); }
+.portrait { flex: none; height: clamp(140px, 29vh, 320px); aspect-ratio: 3 / 4; border-radius: 999px; background: var(--soft); border: 1px solid rgba(249, 115, 22, .35); object-fit: cover; object-position: 62% center; position: relative; z-index: 1; box-shadow: 0 0 18px var(--surface); }
 .greet { font-size: clamp(32px, 5.4vh, 45px); font-weight: 600; line-height: 1.28; letter-spacing: -.01em; margin: clamp(10px, 2.8vh, 40px) 0 12px; }
 .mark { position: relative; display: inline-block; background: var(--soft); padding: 0 8px; }
 .pills { display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -169,8 +169,9 @@ html[lang="ar"] .site { font-family: 'IBM Plex Sans Arabic', 'Jost', sans-serif;
 
 /* Live code behind the portrait */
 .photo { position: relative; flex: none; align-self: stretch; display: flex; justify-content: center; margin-top: clamp(12px, 3vh, 48px); padding: 10px 0; overflow: hidden; }
-.live-code { position: absolute; inset: 0; margin: 0; overflow: hidden; text-align: left; font: 11px/18px 'JetBrains Mono', ui-monospace, monospace; color: var(--brand); opacity: .5; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent); }
-.live-code span { display: block; white-space: pre; animation: live-code 28s linear infinite; }
+.live-code { position: absolute; inset: 0; margin: 0; overflow: hidden; text-align: left; font: 11px/18px 'JetBrains Mono', ui-monospace, monospace; color: var(--brand); opacity: .65; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-start; -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent); }
+.live-code span { display: block; width: 46%; flex: none; overflow: hidden; white-space: pre; animation: live-code 28s linear infinite; }
+.live-code span + span { animation-duration: 37s; animation-delay: -16s; }
 @keyframes live-code { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @media (max-width: 1023px) { .photo { margin-top: 14px; } .portrait { margin-top: 0; } }
 @media (prefers-reduced-motion: reduce) { .live-code span { animation: none; } }
