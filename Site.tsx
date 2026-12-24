@@ -9,19 +9,19 @@ import './site.css';
 
 const COPY = {
   en: {
-    hey: "Hey, I'm", from: 'from', student: 'Computer Engineer', experience: 'Experience', projects: 'Projects', certificates: 'Certificates',
+    hey: "Hey, I'm", from: 'from', student: 'Computer Engineer', experience: 'Experience', projects: 'Projects', certificates: 'Certificates', allProjects: 'Projects', certsNav: 'Certificates', aboutNav: 'About me',
     languages: 'Languages', work: 'Selected work', items: 'items', web: 'Web Development', backend: 'Backend',
     mobile: 'Mobile Apps', about: 'About & Skills', education: 'Education', back: 'Back', copy: 'Copy', copied: 'Copied',
     together: "Let's work together", based: 'Based in', source: 'Source code', view: 'View certificate', demo: 'Live demo', languageList: 'Arabic · Turkish · English',
   },
   tr: {
-    hey: 'Merhaba, ben', from: '', student: 'Bilgisayar Mühendisi', experience: 'Deneyim', projects: 'Proje', certificates: 'Sertifika',
+    hey: 'Merhaba, ben', from: '', student: 'Bilgisayar Mühendisi', experience: 'Deneyim', projects: 'Proje', certificates: 'Sertifika', allProjects: 'Projeler', certsNav: 'Sertifikalar', aboutNav: 'Hakkımda',
     languages: 'Dil', work: 'Seçili çalışmalar', items: 'öğe', web: 'Web Geliştirme', backend: 'Backend',
     mobile: 'Mobil Uygulamalar', about: 'Hakkımda', education: 'Eğitim', back: 'Geri', copy: 'Kopyala', copied: 'Kopyalandı',
     together: 'Birlikte çalışalım', based: 'Konum:', source: 'Kaynak kod', view: 'Sertifikayı gör', demo: 'Canlı demo', languageList: 'Arapça · Türkçe · İngilizce',
   },
   ar: {
-    hey: 'أهلاً، أنا', from: 'من', student: 'مهندس حاسوب', experience: 'الخبرة', projects: 'مشروع', certificates: 'شهادة',
+    hey: 'أهلاً، أنا', from: 'من', student: 'مهندس حاسوب', experience: 'الخبرة', projects: 'مشروع', certificates: 'شهادة', allProjects: 'المشاريع', certsNav: 'الشهادات', aboutNav: 'عني',
     languages: 'لغات', work: 'أعمال مختارة', items: 'عنصر', web: 'تطوير الويب', backend: 'الواجهات الخلفية',
     mobile: 'تطبيقات الموبايل', about: 'عني ومهاراتي', education: 'التعليم', back: 'رجوع', copy: 'نسخ', copied: 'تم النسخ',
     together: 'لنعمل معاً', based: 'أقيم في', source: 'الكود المصدري', view: 'عرض الشهادة', demo: 'عرض حي', languageList: 'العربية · التركية · الإنجليزية',
@@ -50,6 +50,25 @@ const EXPERIENCE: { period: string; org: string; role: Record<Language, string> 
   { period: '01/2024 –', org: 'ISTE Iraqi Students Association', role: { en: 'Software Developer & Active Member', tr: 'Yazılım Geliştirici ve Aktif Üye', ar: 'مطور برمجيات وعضو فعّال' } },
 ];
 const AI_TOOL_COUNT = SKILL_GROUPS.reduce((n, g) => n + g.list.length, 0);
+
+// Scrolls behind the portrait.
+const LIVE_CODE = `import torch
+from rag import Pipeline
+
+const engineer = 'Aymen';
+model = MobileNetV2(classes=15)
+app.get('/api/projects', list)
+for epoch in range(20):
+    loss = train(model, data)
+SELECT * FROM students;
+useEffect(() => build(), []);
+docs = retriever.search(query)
+git commit -m "ship it"
+if (idea) { code(); deploy(); }
+def transcribe(audio):
+    return diarize(audio)
+npm run build
+double ema = iMA(_Symbol, 20);`;
 
 const readPage = () => window.location.hash.replace(/^#\/?/, '') || 'home';
 // Project links still set to the bare GitHub homepage are placeholders.
@@ -126,7 +145,7 @@ export const Site: React.FC<SiteProps> = ({
   const categories = ([['web', c.web], ['backend', c.backend], ['mobile', c.mobile]] as const)
     .map(([id, label]) => ({ id, label, list: projects.filter(p => p.category === id) }))
     .filter(category => category.list.length > 0);
-  const category = categories.find(x => x.id === page);
+  const category = page === 'projects' ? { id: 'projects', label: c.allProjects, list: projects } : categories.find(x => x.id === page);
   const paragraphs = profile.bioParagraphs?.[lang] || t.about.biographyParagraphs;
   const socials = [
     { name: 'GitHub', url: contact.github, Icon: Github },
@@ -200,12 +219,13 @@ export const Site: React.FC<SiteProps> = ({
   } else if (page === 'education') {
     content = (
       <>
-        {heading(c.education)}
+        {heading(`${c.education} · ${c.certsNav}`)}
         <div className="card block">
           <h2>{academics.degree?.[lang] || t.academics.degree}</h2>
           <p>{academics.uni?.[lang] || t.academics.uni}</p>
           <p>{academics.year?.[lang] || t.academics.year}</p>
         </div>
+        {certificates.length > 0 && <div className="rule">{c.certsNav} <i /></div>}
         <div className="cards">
           {certificates.map(cert => (
             <article key={cert.id} className="card item">
@@ -318,7 +338,10 @@ export const Site: React.FC<SiteProps> = ({
       <div className="shell">
         <aside className="card side">
           {logo}
-          <img className="portrait" src={profile.avatar} alt={profile.name} />
+          <div className="photo">
+            <pre className="live-code" aria-hidden="true" dir="ltr"><span>{LIVE_CODE + '\n' + LIVE_CODE}</span></pre>
+            <img className="portrait" src={profile.avatar} alt={profile.name} />
+          </div>
           <h2 className="greet">{c.hey}<br /><span className="mark">{firstName}</span></h2>
           <div className="pills">
             <span className="pill"><i /> {c.student}</span>
@@ -340,6 +363,9 @@ export const Site: React.FC<SiteProps> = ({
               <span className="stat" title={c.languageList}><b>3</b> {c.languages}</span>
             </div>
             <div className="links">
+              <button className="link" onClick={() => go('projects')}>{c.allProjects}</button>
+              <button className="link" onClick={() => go('about')}>{c.aboutNav}</button>
+              <button className="link" onClick={() => go('education')}>{c.certsNav}</button>
               <button className="link" onClick={() => go('contact')}>{t.nav.contact}</button>
               <button className="theme" onClick={toggleTheme} aria-label={light ? 'Dark mode' : 'Light mode'}>
                 {light ? <Moon size={16} /> : <Sun size={16} />}
