@@ -359,22 +359,19 @@ export const INITIAL_PROFILE: SiteProfile = {
   },
   bioParagraphs: {
     tr: [
-      "Aymen Ibrahim Hmood, İskenderun Teknik Üniversitesi Bilgisayar Mühendisliği mezuniyeti yolunda, yapay zekâ, yazılım geliştirme ve veri analitiği alanlarına ilgi duyan bir bilgisayar mühendisidir. Teknolojiye olan tutkusu ve sürekli öğrenme isteği sayesinde akademik ve profesyonel gelişimini kararlılıkla sürdürmektedir.",
-      "Web teknolojileri, yapay zekâ uygulamaları, makine öğrenmesi ve veri analizi konularında projeler geliştirmekte; React, JavaScript ve Python gibi modern teknolojileri kullanarak yenilikçi çözümler üretmektedir. Özellikle akademik araştırmalar, yapay zekâ destekli sistemler ve kullanıcı odaklı yazılım geliştirme alanlarında çalışmalar yürütmektedir.",
-      "Aymen, teknik bilgi ve becerilerini toplumsal faydaya dönüştürmeyi hedefleyen, ekip çalışmasına yatkın, analitik düşünebilen ve problem çözme yeteneği güçlü bir profesyoneldir. Aynı zamanda öğrenci ve teknoloji topluluklarında aktif rol alarak liderlik, organizasyon ve iletişim becerilerini sergilemektedir.",
-      "Gelecekte yapay zekâ ve yazılım mühendisliği alanlarında uzmanlaşmayı, uluslararası projelerde yer almayı ve teknoloji aracılığıyla topluma değer katan çözümler üretmeyi amaçlamaktadır."
+      "İstanbul'da yaşayan bir Bilgisayar Mühendisiyim. Full-stack sistemler ve yapay zekâ çözümleri geliştiriyorum.",
+      "AlgoritmaX'teki stajımda bir Öğrenci Bilgi Sistemini sıfırdan geliştirdim. 2024'ten beri İSTE Yapay Zekâ Kulübü başkanıyım.",
+      "Öne çıkan çalışmalarım: RAG tabanlı EchoScript AI, derin öğrenmeyle banknot sınıflandırma, GlobalISTE ve MQL5 işlem robotları."
     ],
     en: [
-      "Aymen Ibrahim Hmood is a passionate Computer Engineer focused on Artificial Intelligence, Software Development, and Data Analytics from Iskenderun Technical University. Driven by curiosity and continuous learning, he is committed to advancing both his academic and professional skills in technology.",
-      "He actively develops projects related to web technologies, artificial intelligence, machine learning, and data analysis, utilizing modern technologies such as React, JavaScript, and Python. His interests particularly focus on academic research, AI-powered systems, and user-centered software solutions.",
-      "Aymen is recognized for his analytical thinking, problem-solving abilities, teamwork skills, and dedication to creating technology-driven solutions that generate positive social impact. In addition to technical activities, he actively participates in tech organizations, enhancing his leadership and communication capabilities.",
-      "His long-term goal is to specialize in Artificial Intelligence and Software Engineering, contribute to international projects, and develop innovative technologies that create meaningful value for society."
+      "I'm a Computer Engineer based in Istanbul. I build full-stack systems and AI solutions.",
+      "During my internship at AlgoritmaX I built a Student Information System from scratch. I have led the ISTE AI Club since 2024.",
+      "Highlights: the RAG platform EchoScript AI, a deep learning banknote classifier, GlobalISTE, and MQL5 trading advisors."
     ],
     ar: [
-      "أيمن إبراهيم حمود هو مهندس حاسوب من جامعة الإسكندرون التقنية، يتمتع بشغف كبير في مجالات الذكاء الاصطناعي وتطوير البرمجيات وتحليل البيانات. يسعى باستمرار إلى تطوير مهاراته الأكاديمية والمهنية من خلال التعلم المستمر والمشاركة في المشاريع التقنية والبحثية.",
-      "يعمل على تطوير مشاريع متخصصة في تقنيات الويب والذكاء الاصطناعي وتعلم الآلة وتحليل البيانات، مستخدمًا تقنيات حديثة مثل Python وJavaScript وReact. كما يركز اهتمامه على الأنظمة الذكية، والأبحاث الأكاديمية، وتطوير البرمجيات التي تضع المستخدم في مقدمة أولوياتها.",
-      "يتميز أيمن بمهارات التفكير التحليلي وحل المشكلات والعمل الجماعي، إضافةً إلى رغبته في توظيف التكنولوجيا لخدمة المجتمع وتحقيق أثر إيجابي. كما يشارك بفعالية في الأنشطة الطلابية والتقنية التي تساعده على تنمية مهارات القيادة والتواصل والتنظيم.",
-      "يطمح إلى التخصص في مجالي الذكاء الاصطناعي وهندسة البرمجيات، والمساهمة في مشاريع دولية متقدمة، وتطوير حلول تقنية مبتكرة تسهم في بناء مستقبل أفضل للمجتمع."
+      "مهندس حاسوب مقيم في إسطنبول، أبني أنظمة متكاملة وحلول ذكاء اصطناعي.",
+      "خلال تدريبي في AlgoritmaX بنيت نظام معلومات طلاب من الصفر، وأرأس نادي الذكاء الاصطناعي في جامعة ISTE منذ 2024.",
+      "أبرز أعمالي: منصة EchoScript AI المعتمدة على RAG، ونموذج تعلم عميق لتصنيف العملات، ومشروع GlobalISTE، ومستشارو تداول بلغة MQL5."
     ]
   }
 };
@@ -400,9 +397,9 @@ export const INITIAL_ACADEMICS: AcademicsInfo = {
 export const INITIAL_CONTACT: ContactInfo = {
   email: "aymenibrahmood@gmail.com",
   location: {
-    tr: "İskenderun, Hatay",
-    en: "Iskenderun, Hatay",
-    ar: "اسكندرون، هاتاي"
+    tr: "İstanbul",
+    en: "Istanbul",
+    ar: "إسطنبول"
   },
   nationality: {
     tr: "Irak",
@@ -444,3 +441,31 @@ export const COURSES: Course[] = [
     status: 'active'
   }
 ];
+
+// Earlier defaults. Saved content that still holds them is moved to the current ones.
+export const OLD_BIO_PARAGRAPHS = {
+    tr: [
+      "Aymen Ibrahim Hmood, İskenderun Teknik Üniversitesi Bilgisayar Mühendisliği mezuniyeti yolunda, yapay zekâ, yazılım geliştirme ve veri analitiği alanlarına ilgi duyan bir bilgisayar mühendisidir. Teknolojiye olan tutkusu ve sürekli öğrenme isteği sayesinde akademik ve profesyonel gelişimini kararlılıkla sürdürmektedir.",
+      "Web teknolojileri, yapay zekâ uygulamaları, makine öğrenmesi ve veri analizi konularında projeler geliştirmekte; React, JavaScript ve Python gibi modern teknolojileri kullanarak yenilikçi çözümler üretmektedir. Özellikle akademik araştırmalar, yapay zekâ destekli sistemler ve kullanıcı odaklı yazılım geliştirme alanlarında çalışmalar yürütmektedir.",
+      "Aymen, teknik bilgi ve becerilerini toplumsal faydaya dönüştürmeyi hedefleyen, ekip çalışmasına yatkın, analitik düşünebilen ve problem çözme yeteneği güçlü bir profesyoneldir. Aynı zamanda öğrenci ve teknoloji topluluklarında aktif rol alarak liderlik, organizasyon ve iletişim becerilerini sergilemektedir.",
+      "Gelecekte yapay zekâ ve yazılım mühendisliği alanlarında uzmanlaşmayı, uluslararası projelerde yer almayı ve teknoloji aracılığıyla topluma değer katan çözümler üretmeyi amaçlamaktadır."
+    ],
+    en: [
+      "Aymen Ibrahim Hmood is a passionate Computer Engineer focused on Artificial Intelligence, Software Development, and Data Analytics from Iskenderun Technical University. Driven by curiosity and continuous learning, he is committed to advancing both his academic and professional skills in technology.",
+      "He actively develops projects related to web technologies, artificial intelligence, machine learning, and data analysis, utilizing modern technologies such as React, JavaScript, and Python. His interests particularly focus on academic research, AI-powered systems, and user-centered software solutions.",
+      "Aymen is recognized for his analytical thinking, problem-solving abilities, teamwork skills, and dedication to creating technology-driven solutions that generate positive social impact. In addition to technical activities, he actively participates in tech organizations, enhancing his leadership and communication capabilities.",
+      "His long-term goal is to specialize in Artificial Intelligence and Software Engineering, contribute to international projects, and develop innovative technologies that create meaningful value for society."
+    ],
+    ar: [
+      "أيمن إبراهيم حمود هو مهندس حاسوب من جامعة الإسكندرون التقنية، يتمتع بشغف كبير في مجالات الذكاء الاصطناعي وتطوير البرمجيات وتحليل البيانات. يسعى باستمرار إلى تطوير مهاراته الأكاديمية والمهنية من خلال التعلم المستمر والمشاركة في المشاريع التقنية والبحثية.",
+      "يعمل على تطوير مشاريع متخصصة في تقنيات الويب والذكاء الاصطناعي وتعلم الآلة وتحليل البيانات، مستخدمًا تقنيات حديثة مثل Python وJavaScript وReact. كما يركز اهتمامه على الأنظمة الذكية، والأبحاث الأكاديمية، وتطوير البرمجيات التي تضع المستخدم في مقدمة أولوياتها.",
+      "يتميز أيمن بمهارات التفكير التحليلي وحل المشكلات والعمل الجماعي، إضافةً إلى رغبته في توظيف التكنولوجيا لخدمة المجتمع وتحقيق أثر إيجابي. كما يشارك بفعالية في الأنشطة الطلابية والتقنية التي تساعده على تنمية مهارات القيادة والتواصل والتنظيم.",
+      "يطمح إلى التخصص في مجالي الذكاء الاصطناعي وهندسة البرمجيات، والمساهمة في مشاريع دولية متقدمة، وتطوير حلول تقنية مبتكرة تسهم في بناء مستقبل أفضل للمجتمع."
+    ]
+  };
+
+export const OLD_LOCATION = {
+    tr: "İskenderun, Hatay",
+    en: "Iskenderun, Hatay",
+    ar: "اسكندرون، هاتاي"
+  };

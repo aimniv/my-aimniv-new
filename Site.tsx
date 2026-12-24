@@ -9,19 +9,19 @@ import './site.css';
 
 const COPY = {
   en: {
-    hey: "Hey, I'm", from: 'from', student: 'Computer Engineering', projects: 'Projects', certificates: 'Certificates',
+    hey: "Hey, I'm", from: 'from', student: 'Computer Engineer', experience: 'Experience', projects: 'Projects', certificates: 'Certificates',
     languages: 'Languages', work: 'Selected work', items: 'items', web: 'Web Development', backend: 'Backend',
     mobile: 'Mobile Apps', about: 'About & Skills', education: 'Education', back: 'Back', copy: 'Copy', copied: 'Copied',
     together: "Let's work together", based: 'Based in', source: 'Source code', demo: 'Live demo', languageList: 'Arabic · Turkish · English',
   },
   tr: {
-    hey: 'Merhaba, ben', from: '', student: 'Bilgisayar Mühendisliği', projects: 'Proje', certificates: 'Sertifika',
+    hey: 'Merhaba, ben', from: '', student: 'Bilgisayar Mühendisi', experience: 'Deneyim', projects: 'Proje', certificates: 'Sertifika',
     languages: 'Dil', work: 'Seçili çalışmalar', items: 'öğe', web: 'Web Geliştirme', backend: 'Backend',
     mobile: 'Mobil Uygulamalar', about: 'Hakkımda', education: 'Eğitim', back: 'Geri', copy: 'Kopyala', copied: 'Kopyalandı',
     together: 'Birlikte çalışalım', based: 'Konum:', source: 'Kaynak kod', demo: 'Canlı demo', languageList: 'Arapça · Türkçe · İngilizce',
   },
   ar: {
-    hey: 'أهلاً، أنا', from: 'من', student: 'هندسة حاسوب', projects: 'مشروع', certificates: 'شهادة',
+    hey: 'أهلاً، أنا', from: 'من', student: 'مهندس حاسوب', experience: 'الخبرة', projects: 'مشروع', certificates: 'شهادة',
     languages: 'لغات', work: 'أعمال مختارة', items: 'عنصر', web: 'تطوير الويب', backend: 'الواجهات الخلفية',
     mobile: 'تطبيقات الموبايل', about: 'عني ومهاراتي', education: 'التعليم', back: 'رجوع', copy: 'نسخ', copied: 'تم النسخ',
     together: 'لنعمل معاً', based: 'أقيم في', source: 'الكود المصدري', demo: 'عرض حي', languageList: 'العربية · التركية · الإنجليزية',
@@ -30,12 +30,26 @@ const COPY = {
 
 // Shown as a code card at the bottom of the home page.
 const SNIPPET: [string, string][] = [
-  ['role', "'Computer Engineering Student'"],
+  ['role', "'Computer Engineer'"],
+  ['location', "'Istanbul'"],
   ['university', "'Iskenderun Technical University'"],
   ['stack', "['Python', 'React', 'Node.js', 'PyTorch', 'TensorFlow']"],
+  ['aiTools', "['Claude Code', 'Codex', 'ChatGPT', 'Gemini', 'Antigravity']"],
   ['focus', "['Full-Stack', 'AI', 'Computer Vision', 'RAG']"],
   ['speaks', "['Arabic', 'Turkish', 'English']"],
 ];
+
+// From the CV, plus the AI tools used day to day.
+const SKILL_GROUPS: { label: string; list: string[] }[] = [
+  { label: 'AI Tools', list: ['Claude Code', 'Claude Skills', 'Codex', 'ChatGPT', 'Gemini', 'Antigravity', 'AI Agents'] },
+  { label: 'AI / ML', list: ['Deep Learning', 'TensorFlow', 'PyTorch', 'Computer Vision', 'NLP', 'RAG'] },
+];
+const EXPERIENCE: { period: string; org: string; role: Record<Language, string> }[] = [
+  { period: '07/2025 – 09/2025', org: 'AlgoritmaX, Istanbul', role: { en: 'Full-Stack Developer Intern', tr: 'Full-Stack Geliştirici Stajyeri', ar: 'متدرب تطوير متكامل' } },
+  { period: '04/2024 –', org: 'ISTE AI Club', role: { en: 'President & Software Developer', tr: 'Başkan ve Yazılım Geliştirici', ar: 'رئيس النادي ومطور برمجيات' } },
+  { period: '01/2024 –', org: 'ISTE Iraqi Students Association', role: { en: 'Software Developer & Active Member', tr: 'Yazılım Geliştirici ve Aktif Üye', ar: 'مطور برمجيات وعضو فعّال' } },
+];
+const AI_TOOL_COUNT = SKILL_GROUPS.reduce((n, g) => n + g.list.length, 0);
 
 const readPage = () => window.location.hash.replace(/^#\/?/, '') || 'home';
 // Project links still set to the bare GitHub homepage are placeholders.
@@ -81,13 +95,11 @@ export interface SiteProps {
   courses: Course[];
   projects: Project[];
   blogs: BlogPost[];
-  renderPosts: (onBack: () => void) => React.ReactNode;
-  renderGame: (onBack: () => void) => React.ReactNode;
 }
 
 export const Site: React.FC<SiteProps> = ({
   lang, setLang, profile, cvUrl, academics, certificates, skills, contact, announcements,
-  courses, projects, blogs, renderPosts, renderGame,
+  courses, projects, blogs,
 }) => {
   const [page, setPage] = useState(readPage);
   const [copied, setCopied] = useState(false);
@@ -167,10 +179,20 @@ export const Site: React.FC<SiteProps> = ({
           <h2>{profile.bioGreeting?.[lang] || t.about.biographyGreeting}</h2>
           {paragraphs.map((text, i) => <p key={i}>{text}</p>)}
         </div>
-        {([[t.about.webTech, skills.web], [t.about.programmingLanguages, skills.programming]] as const).map(([label, list]) => (
+        <div className="rule">{c.experience} <i /></div>
+        <div className="cards" style={{ marginBottom: 24 }}>
+          {EXPERIENCE.map(x => (
+            <article key={x.org} className="card block job">
+              <span className="tag" dir="ltr">{x.period}</span>
+              <h2>{x.role[lang]}</h2>
+              <p>{x.org}</p>
+            </article>
+          ))}
+        </div>
+        {[...SKILL_GROUPS, { label: t.about.webTech, list: skills.web }, { label: t.about.programmingLanguages, list: skills.programming }].map(({ label, list }) => (
           <div key={label} className="card block">
             <h2>{label}</h2>
-            <div className="tags">{list.map(s => <span key={s} className="tag">{s}</span>)}</div>
+            <div className="tags" dir="ltr">{list.map(s => <span key={s} className="tag">{s}</span>)}</div>
           </div>
         ))}
       </>
@@ -250,17 +272,13 @@ export const Site: React.FC<SiteProps> = ({
         </div>
       </>
     );
-  } else if (page === 'posts') {
-    content = <div className="dark-panel">{renderPosts(home)}</div>;
-  } else if (page === 'game') {
-    content = <div className="dark-panel">{renderGame(home)}</div>;
   } else {
     const [lead, ...rest] = (profile.heroDescription?.[lang] || t.hero.description).split(/(?<=[.!؟])\s+/);
     const folders: Omit<FolderProps, 'tone'>[] = [
       ...categories.map(x => ({
         title: x.label, count: `${x.list.length} ${c.projects}`, images: x.list.map(p => p.image), onClick: () => go(x.id),
       })),
-      { title: c.about, count: `${skills.web.length + skills.programming.length} ${c.items}`, labels: ['JS', 'Py', 'C#'], onClick: () => go('about') },
+      { title: c.about, count: `${skills.web.length + skills.programming.length + AI_TOOL_COUNT} ${c.items}`, labels: ['JS', 'Py', 'C#'], onClick: () => go('about') },
       { title: c.education, count: `${certificates.length} ${c.certificates}`, labels: ['🎓', '📜', '🏅'], onClick: () => go('education') },
       ...(activeCourses.length ? [{ title: t.courses.title, count: `${activeCourses.length} ${c.items}`, images: activeCourses.map(x => x.image), onClick: () => go('courses') }] : []),
       ...(blogs.length ? [{ title: t.blog.title, count: `${blogs.length} ${c.items}`, labels: ['Aa', '✍️', '</>'], onClick: () => go('blog') }] : []),
@@ -295,7 +313,7 @@ export const Site: React.FC<SiteProps> = ({
         <aside className="card side">
           {logo}
           <img className="portrait" src={profile.avatar} alt={profile.name} />
-          <h2 className="greet">{c.hey}<br /><span className="mark">{firstName}</span><br />{lang === 'tr' ? `${city}'dan` : `${c.from} ${city}`}</h2>
+          <h2 className="greet">{c.hey}<br /><span className="mark">{firstName}</span></h2>
           <div className="pills">
             <span className="pill"><i /> {c.student}</span>
             <Clockface city={city} />
