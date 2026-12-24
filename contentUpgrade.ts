@@ -14,8 +14,8 @@ export const upgradeContent = (c: SiteContent): SiteContent => {
   const legacy = !c.profile?.role;
   const next: SiteContent = { ...c };
   if (c.profile) {
-    const { role, liveCode, codeCard } = INITIAL_PROFILE;
-    next.profile = { role, liveCode, codeCard, ...c.profile };
+    const { role, liveCode, codeCard, logo } = INITIAL_PROFILE;
+    next.profile = { role, liveCode, codeCard, logo, ...c.profile };
     if (legacy) {
       if (!next.profile.cvUrl || next.profile.cvUrl === OLD_CV_URL) next.profile.cvUrl = INITIAL_PROFILE.cvUrl;
       if (same(next.profile.bioParagraphs, OLD_BIO_PARAGRAPHS)) next.profile.bioParagraphs = INITIAL_PROFILE.bioParagraphs;

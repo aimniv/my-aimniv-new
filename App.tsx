@@ -191,26 +191,22 @@ const App: React.FC = () => {
 
   if (currentView === 'admin' && !isAdminLoggedIn) {
     return (
-      <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-6">
-        <div className="glass-card p-10 rounded-[40px] max-w-md w-full border-white/10 shadow-2xl">
-          <div className="flex flex-col items-center gap-4 mb-8">
-            <div className="w-16 h-16 bg-orange-600 rounded-[20px] flex items-center justify-center font-black text-white text-3xl">A</div>
-            <h2 className="text-2xl font-black uppercase tracking-tighter text-white">Admin Secure Login</h2>
-          </div>
-          <form className="space-y-6" onSubmit={handleAdminLogin}>
-            <div>
-              <label className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500 ml-2">Username</label>
-              <input value={adminCreds.user} onChange={e => setAdminCreds({...adminCreds, user: e.target.value})} type="text" autoComplete="username" className="w-full bg-white/5 border-b-2 border-white/10 p-4 outline-none focus:border-orange-600 font-bold transition-all text-white" />
-            </div>
-            <div>
-              <label className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500 ml-2">Password</label>
-              <input value={adminCreds.pass} onChange={e => setAdminCreds({...adminCreds, pass: e.target.value})} type="password" autoComplete="current-password" className="w-full bg-white/5 border-b-2 border-white/10 p-4 outline-none focus:border-orange-600 font-bold transition-all text-white" />
-            </div>
-            {loginError && <p role="alert" className="text-red-400 text-xs font-bold text-center">{loginError}</p>}
-            <button disabled={isLoggingIn} className="w-full py-5 bg-orange-600 rounded-2xl font-black text-white uppercase tracking-widest hover:bg-orange-700 transition-all shadow-lg shadow-orange-600/20 disabled:opacity-60">{isLoggingIn ? '...' : 'Login to Dashboard'}</button>
-            <button type="button" onClick={() => setCurrentView('portfolio')} className="w-full text-zinc-500 text-xs font-bold hover:text-white transition-all">Back to Portfolio</button>
-          </form>
-        </div>
+      <div className={localStorage.getItem('site_theme') === 'light' ? 'site adm login light' : 'site adm login'}>
+        <form className="card" onSubmit={handleAdminLogin}>
+          <span className="logo">{profile.logo || 'PANEL'}</span>
+          <div className="title" style={{ marginBottom: 0 }}><h1 style={{ fontSize: 32 }}>Admin Login</h1></div>
+          <label className="field">
+            <span>Username</span>
+            <input value={adminCreds.user} onChange={e => setAdminCreds({...adminCreds, user: e.target.value})} type="text" autoComplete="username" />
+          </label>
+          <label className="field">
+            <span>Password</span>
+            <input value={adminCreds.pass} onChange={e => setAdminCreds({...adminCreds, pass: e.target.value})} type="password" autoComplete="current-password" />
+          </label>
+          {loginError && <p role="alert" style={{ color: '#ef4444' }}>{loginError}</p>}
+          <button className="btn" disabled={isLoggingIn}>{isLoggingIn ? '...' : 'Login to Dashboard'}</button>
+          <button type="button" className="ghost" onClick={() => setCurrentView('portfolio')}>Back to Portfolio</button>
+        </form>
       </div>
     );
   }
@@ -237,7 +233,7 @@ const App: React.FC = () => {
     <Site
       lang={lang} setLang={setLang}
       profile={profile}
-      cvUrl={profile.cvUrl || INITIAL_PROFILE.cvUrl}
+      cvUrl={profile.cvUrl}
       academics={academics} certificates={certificates} skills={skills} contact={contact}
       announcements={activeAnnouncements} projects={projects} blogs={blogs}
     />

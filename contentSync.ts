@@ -23,7 +23,8 @@ const UPLOADABLE = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
 export const fetchServerContent = async (): Promise<SiteContent | null> => {
   try {
-    const res = await fetch(CONTENT_URL, { credentials: 'same-origin' });
+    const fresh = window.location.pathname.startsWith('/admin') ? `?t=${Date.now()}` : '';
+    const res = await fetch(CONTENT_URL + fresh, { credentials: 'same-origin' });
     if (!res.ok) return null;
     const data = await res.json();
     return data && typeof data.content === 'object' ? data.content : null;
@@ -37,6 +38,7 @@ const canvasToBlob = (canvas: HTMLCanvasElement, type: string, quality: number) 
 
 const prepareImage = async (dataUrl: string): Promise<Blob> => {
   const original = await (await fetch(dataUrl)).blob();
+  if (original.type === 'application/pdf') return original;
   if (!UPLOADABLE.includes(original.type)) {
     throw new Error('Desteklenmeyen resim türü (JPG, PNG, WebP veya GIF kullanın).');
   }
@@ -70,7 +72,7 @@ const uploadImage = async (dataUrl: string): Promise<string> => {
   return (await res.json()).url;
 };
 
-const DATA_URL = /^data:image\//;
+const DATA_URL = /^data:(image\/|application\/pdf)/;
 
 // Replaces every embedded data-URL image anywhere in the value with an uploaded link.
 const externalizeImages = async <T>(value: T, cache: Map<string, string>): Promise<T> => {
@@ -92,7 +94,7 @@ const externalizeImages = async <T>(value: T, cache: Map<string, string>): Promi
   return value;
 };
 
-export const containsDataImages = (value: unknown): boolean => JSON.stringify(value).includes('"data:image/');
+export const containsDataImages = (value: unknown): boolean => /"data:(image\/|application\/pdf)/.test(JSON.stringify(value));
 
 // Saves the content on the server. Returns the content as stored (image links instead of
 // data URLs) and whether any images were uploaded. Throws an Error with a readable message.

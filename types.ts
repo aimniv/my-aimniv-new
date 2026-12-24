@@ -147,6 +147,7 @@ export interface SiteProfile {
   role?: Record<Language, string>;
   codeCard?: string;
   liveCode?: string;
+  logo?: string;
   name: string;
   avatar: string;
   title: string;

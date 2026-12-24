@@ -47,7 +47,7 @@ const Clockface: React.FC<{ city: string }> = ({ city }) => {
 
 interface FolderProps { tone: number; title: string; count?: string; images?: string[]; labels?: string[]; onClick: () => void; }
 
-const Folder: React.FC<FolderProps> = ({ tone, title, count, images = [], labels = [], onClick }) => (
+export const Folder: React.FC<FolderProps> = ({ tone, title, count, images = [], labels = [], onClick }) => (
   <button className={`folder t${tone % 5}`} onClick={onClick}>
     <span className="back" />
     <span className="peek" aria-hidden="true">
@@ -96,7 +96,7 @@ export const Site: React.FC<SiteProps> = ({
   const go = (next: string) => { window.location.hash = next === 'home' ? '/' : `/${next}`; };
   const home = () => go('home');
 
-  const firstName = (profile.name || 'Aymen').split(' ')[0];
+  const firstName = (profile.name || '').split(' ')[0];
   const city = (contact.location?.[lang] || '').split(/[,،]/)[0];
   // Empty lines typed in the admin panel are dropped here.
   const clean = (list?: string[]) => (list || []).map(x => x.trim()).filter(Boolean);
@@ -106,6 +106,7 @@ export const Site: React.FC<SiteProps> = ({
   const programming = clean(skills.programming);
   const spoken = clean(skills.spoken);
   const experience = academics.experience || [];
+  const hasStudy = [academics.degree, academics.uni, academics.year].some(x => x?.[lang]);
   const categories = ([['web', c.web], ['backend', c.backend], ['mobile', c.mobile]] as const)
     .map(([id, label]) => ({ id, label, list: projects.filter(p => p.category === id) }))
     .filter(category => category.list.length > 0);
@@ -118,7 +119,7 @@ export const Site: React.FC<SiteProps> = ({
     { name: 'X', url: contact.twitter, Icon: Twitter },
   ].filter(s => s.url);
 
-  const cvButton = (
+  const cvButton = cvUrl && (
     <a className="btn" href={cvUrl} target="_blank" rel="noopener noreferrer">
       {t.about.cvDownload} <ArrowRight size={15} className="arrow" />
     </a>
@@ -130,6 +131,8 @@ export const Site: React.FC<SiteProps> = ({
       <div className="title"><h1>{title}</h1>{note && <span>{note}</span>}</div>
     </>
   );
+
+  const hasAbout = !!(profile.bioGreeting?.[lang] || paragraphs.length || experience.length || web.length || programming.length || aiTools.length || aiMl.length);
 
   let content: React.ReactNode;
   if (category) {
@@ -158,10 +161,10 @@ export const Site: React.FC<SiteProps> = ({
     content = (
       <>
         {heading(c.about)}
-        <div className="card block">
-          <h2>{profile.bioGreeting?.[lang] || t.about.biographyGreeting}</h2>
+        {(profile.bioGreeting?.[lang] || paragraphs.length > 0) && <div className="card block">
+          <h2>{profile.bioGreeting?.[lang]}</h2>
           {paragraphs.map((text, i) => <p key={i}>{text}</p>)}
-        </div>
+        </div>}
         {experience.length > 0 && <div className="rule">{c.experience} <i /></div>}
         <div className="cards" style={{ marginBottom: 24 }}>
           {experience.map(x => (
@@ -187,19 +190,19 @@ export const Site: React.FC<SiteProps> = ({
     content = (
       <>
         {heading(`${c.education} · ${c.certsNav}`)}
-        <div className="card block">
-          <h2>{academics.degree?.[lang] || t.academics.degree}</h2>
-          <p>{academics.uni?.[lang] || t.academics.uni}</p>
-          <p>{academics.year?.[lang] || t.academics.year}</p>
-        </div>
+        {hasStudy && <div className="card block">
+          <h2>{academics.degree?.[lang]}</h2>
+          <p>{academics.uni?.[lang]}</p>
+          <p>{academics.year?.[lang]}</p>
+        </div>}
         {certificates.length > 0 && <div className="rule">{c.certsNav} <i /></div>}
         <div className="cards">
           {certificates.map(cert => (
             <article key={cert.id} className="card item">
               {cert.image && <img src={cert.image} alt={cert.title?.[lang]} loading="lazy" />}
               <div className="body">
-                <h3>{cert.title?.[lang]}</h3>
-                <p>{cert.description?.[lang]}</p>
+                {cert.title?.[lang] && <h3>{cert.title[lang]}</h3>}
+                {cert.description?.[lang] && <p>{cert.description[lang]}</p>}
                 {cert.link && /^https?:\/\//.test(cert.link) && (
                   <div className="actions"><a href={cert.link} target="_blank" rel="noopener noreferrer">{c.view}</a></div>
                 )}
@@ -229,13 +232,13 @@ export const Site: React.FC<SiteProps> = ({
       <>
         {heading(c.together)}
         <div className="cards">
-          <div className="card channel">
+          {contact.email && <div className="card channel">
             <div className="label"><i><Mail size={18} /></i> {t.contact.emailLabel}</div>
             <a href={`mailto:${contact.email}`}>{contact.email}</a>
             <button className="copy" onClick={() => navigator.clipboard?.writeText(contact.email).then(() => setCopied(true))}>
               {copied ? c.copied : c.copy}
             </button>
-          </div>
+          </div>}
           {socials.map(({ name, url, Icon }) => (
             <div key={name} className="card channel">
               <div className="label"><i><Icon size={18} /></i> {name}</div>
@@ -248,25 +251,25 @@ export const Site: React.FC<SiteProps> = ({
       </>
     );
   } else {
-    const [lead, ...rest] = (profile.heroDescription?.[lang] || t.hero.description).split(/(?<=[.!؟])\s+/);
+    const [lead, ...rest] = (profile.heroDescription?.[lang] || '').split(/(?<=[.!؟])\s+/);
     const folders: Omit<FolderProps, 'tone'>[] = [
       ...categories.map(x => ({
         title: x.label, count: `${x.list.length} ${c.projects}`, images: x.list.map(p => p.image).filter(Boolean), onClick: () => go(x.id),
       })),
-      { title: c.about, count: `${web.length + programming.length + aiTools.length + aiMl.length} ${c.items}`, labels: ['JS', 'Py', 'C#'], onClick: () => go('about') },
-      { title: c.education, count: certificates.length ? `${certificates.length} ${c.certificates}` : undefined, images: certificates.flatMap(x => x.image ? [x.image] : []), labels: ['🎓', '📜', '🏅'], onClick: () => go('education') },
+      ...(hasAbout ? [{ title: c.about, count: `${web.length + programming.length + aiTools.length + aiMl.length} ${c.items}`, labels: ['JS', 'Py', 'C#'], onClick: () => go('about') }] : []),
+      ...(hasStudy || certificates.length ? [{ title: c.education, count: certificates.length ? `${certificates.length} ${c.certificates}` : undefined, images: certificates.flatMap(x => x.image ? [x.image] : []), labels: ['🎓', '📜', '🏅'], onClick: () => go('education') }] : []),
       ...(blogs.length ? [{ title: t.blog.title, count: `${blogs.length} ${c.items}`, labels: ['Aa', '✍️', '</>'], onClick: () => go('blog') }] : []),
     ];
     content = (
       <>
-        <p className="intro">{lead} <span>{rest.join(' ') || `${academics.uni?.[lang] || t.academics.uni}.`}</span></p>
-        <div className="rule">{c.work} <i /> {projects.length} {c.projects}</div>
+        {lead && <p className="intro">{lead} <span>{rest.join(' ')}</span></p>}
+        {folders.length > 0 && <div className="rule">{c.work} <i /> {projects.length} {c.projects}</div>}
         <div className="folders">
           {folders.map((folder, i) => <Folder key={folder.title} tone={i} {...folder} />)}
         </div>
         {profile.codeCard?.trim() && (
           <div className="card code" dir="ltr">
-            <div className="code-bar"><i /><i /><i /><span>aymen.ts</span></div>
+            <div className="code-bar"><i /><i /><i /><span>{(firstName || 'code').toLowerCase()}.ts</span></div>
             <pre><code>
               {profile.codeCard.split(/(\bconst\b|'[^'\n]*')/).map((part, i) =>
                 part === 'const' ? <b key={i}>{part}</b> : part.startsWith("'") ? <em key={i}>{part}</em> : part)}
@@ -277,7 +280,7 @@ export const Site: React.FC<SiteProps> = ({
     );
   }
 
-  const logo = <button className="logo" onClick={home}>AIMNIV</button>;
+  const logo = <button className="logo" onClick={home}>{profile.logo}</button>;
 
   return (
     <div className={light ? 'site light' : 'site'} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -289,25 +292,25 @@ export const Site: React.FC<SiteProps> = ({
           {logo}
           <div className="photo">
             {profile.liveCode?.trim() && <pre className="live-code" aria-hidden="true" dir="ltr">{[0, 1].map(i => <span key={i}>{profile.liveCode + '\n' + profile.liveCode}</span>)}</pre>}
-            <img className="portrait" src={profile.avatar} alt={profile.name} />
+            {profile.avatar && <img className="portrait" src={profile.avatar} alt={profile.name} />}
           </div>
-          <h2 className="greet">{c.hey}<br /><span className="mark">{firstName}</span></h2>
+          {firstName && <h2 className="greet">{c.hey}<br /><span className="mark">{firstName}</span></h2>}
           <div className="pills">
             {profile.role?.[lang] && <span className="pill"><i /> {profile.role[lang]}</span>}
-            <Clockface city={city} />
+            {city && <Clockface city={city} />}
           </div>
           <div className="socials">
             {socials.map(({ name, url, Icon }) => (
               <a key={name} href={url} target="_blank" rel="noopener noreferrer" aria-label={name}><Icon size={18} /></a>
             ))}
-            <a href={`mailto:${contact.email}`} aria-label="Email"><Mail size={18} /></a>
+            {contact.email && <a href={`mailto:${contact.email}`} aria-label="Email"><Mail size={18} /></a>}
           </div>
         </aside>
 
         <div className="main">
           <header className="card top">
             <div className="stats">
-              <span className="stat"><b>{projects.length}</b> {c.projects}</span>
+              {projects.length > 0 && <span className="stat"><b>{projects.length}</b> {c.projects}</span>}
               {certificates.length > 0 && <span className="stat"><b>{certificates.length}</b> {c.certificates}</span>}
               {spoken.length > 0 && <span className="stat" title={spoken.join(' · ')}><b>{spoken.length}</b> {c.languages}</span>}
             </div>
@@ -334,7 +337,7 @@ export const Site: React.FC<SiteProps> = ({
             <div className="row">
               <div>
                 {logo}
-                <p>{c.based} {contact.location?.[lang]}</p>
+                {contact.location?.[lang] && <p>{c.based} {contact.location[lang]}</p>}
                 <a className="mail" href={`mailto:${contact.email}`}>{contact.email}</a>
               </div>
               <nav>{socials.map(s => <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a>)}</nav>

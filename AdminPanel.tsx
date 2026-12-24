@@ -4,9 +4,12 @@ import {
   CertificateItem, ExperienceItem, SkillsData, ContactInfo,
 } from './types';
 import {
-  LayoutDashboard, Megaphone, Layers, Edit3, User, Award, Code, AtSign, Settings, LogOut, Plus,
-  Trash2, Save, Check, ArrowLeft, Download, Upload, Briefcase, Terminal,
+  ArrowDown, ArrowLeft, ArrowUp, ChevronDown, Download, FileText, ImagePlus, LogOut, Moon, Plus,
+  Save, Sun, Trash2, Upload,
 } from 'lucide-react';
+import { Folder } from './Site';
+import './site.css';
+import './admin.css';
 
 type Set<T> = React.Dispatch<React.SetStateAction<T>>;
 
@@ -25,36 +28,36 @@ export interface AdminPanelProps {
 }
 
 const LANGS: [Language, string][] = [['tr', 'Türkçe'], ['en', 'English'], ['ar', 'العربية']];
-const INPUT = 'w-full bg-black/30 border border-white/10 rounded-xl p-3 text-sm text-white outline-none focus:border-orange-500';
-const LABEL = 'text-[10px] font-black uppercase text-zinc-500 tracking-wider block mb-1.5';
 const emptyText = () => ({ tr: '', en: '', ar: '' });
 
-const Card: React.FC<{ title?: string; hint?: string; children: React.ReactNode }> = ({ title, hint, children }) => (
-  <section className="p-6 bg-zinc-900/50 border border-white/5 rounded-3xl space-y-4">
-    {title && (
-      <div>
-        <h3 className="text-lg font-black uppercase tracking-tight text-orange-500">{title}</h3>
-        {hint && <p className="text-xs text-zinc-400">{hint}</p>}
-      </div>
-    )}
+const readFile = (file: File) => new Promise<string>((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result as string);
+  reader.onerror = reject;
+  reader.readAsDataURL(file);
+});
+
+const Block: React.FC<{ title?: string; hint?: string; children: React.ReactNode }> = ({ title, hint, children }) => (
+  <section className="card block">
+    {title && <div><h2>{title}</h2>{hint && <p>{hint}</p>}</div>}
     {children}
   </section>
 );
 
-const Field: React.FC<{ label: string; value?: string; onChange: (v: string) => void; placeholder?: string; rows?: number; code?: boolean; rtl?: boolean }> =
-  ({ label, value = '', onChange, placeholder, rows, code, rtl }) => (
-    <label className="block">
-      <span className={LABEL}>{label}</span>
+const Field: React.FC<{ label: string; value?: string; onChange: (v: string) => void; placeholder?: string; rows?: number; mono?: boolean; rtl?: boolean }> =
+  ({ label, value = '', onChange, placeholder, rows, mono, rtl }) => (
+    <label className="field">
+      <span>{label}</span>
       {rows
-        ? <textarea className={`${INPUT} leading-relaxed ${code ? 'font-mono text-xs' : ''}`} dir={rtl ? 'rtl' : code ? 'ltr' : undefined} rows={rows} value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)} />
-        : <input className={INPUT} dir={rtl ? 'rtl' : undefined} value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)} />}
+        ? <textarea className={mono ? 'mono' : undefined} dir={rtl ? 'rtl' : mono ? 'ltr' : undefined} rows={rows} value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)} />
+        : <input dir={rtl ? 'rtl' : undefined} value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)} />}
     </label>
   );
 
 // The same text in the three site languages, side by side.
 const Tri: React.FC<{ label: string; value?: Record<Language, string>; onChange: (v: Record<Language, string>) => void; rows?: number }> =
   ({ label, value = emptyText(), onChange, rows }) => (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+    <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
       {LANGS.map(([l, name]) => (
         <Field key={l} label={`${label} (${name})`} value={value[l]} rows={rows} rtl={l === 'ar'} onChange={v => onChange({ ...value, [l]: v })} />
       ))}
@@ -63,53 +66,78 @@ const Tri: React.FC<{ label: string; value?: Record<Language, string>; onChange:
 
 // One entry per line. Empty lines are ignored by the site.
 const Lines: React.FC<{ label: string; value?: string[]; onChange: (v: string[]) => void }> = ({ label, value = [], onChange }) => (
-  <Field label={`${label} (her satıra bir tane)`} rows={Math.min(Math.max(value.length + 1, 4), 16)} value={value.join('\n')} onChange={v => onChange(v.split('\n'))} />
+  <Field label={`${label} (her satıra bir tane)`} rows={Math.min(Math.max(value.length + 1, 4), 16)} value={value.join('\n')} onChange={v => onChange(v ? v.split('\n') : [])} />
 );
 
-const ImageField: React.FC<{ label: string; value?: string; onChange: (v: string) => void }> = ({ label, value = '', onChange }) => {
-  const upload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+// Click or drop a file. The file is uploaded to storage when the changes are saved.
+const PhotoField: React.FC<{ label: string; value?: string; onChange: (v: string) => void; pdf?: boolean }> = ({ label, value = '', onChange, pdf }) => {
+  const take = async (file?: File) => {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => onChange(reader.result as string);
-    reader.readAsDataURL(file);
+    if (file.size > 4 * 1024 * 1024 && (pdf || file.type === 'image/gif')) { alert('Dosya 4 MB\'tan küçük olmalı.'); return; }
+    onChange(await readFile(file));
   };
   return (
-    <div className="flex items-end gap-3">
-      {value && <img src={value} alt="" className="w-20 h-20 rounded-xl object-cover border border-white/10 shrink-0" />}
-      <div className="flex-1 min-w-0">
-        <Field label={label} value={value.startsWith('data:') ? '' : value} placeholder={value.startsWith('data:') ? 'Yeni resim seçildi, kaydedin' : 'https://...'} onChange={onChange} />
-      </div>
-      <label className="px-4 py-3 bg-white/5 hover:bg-white/10 rounded-xl text-xs font-bold cursor-pointer shrink-0">
-        Resim Yükle
-        <input type="file" accept="image/*" className="hidden" onChange={upload} />
+    <div className="field">
+      <span>{label}</span>
+      <label className="drop" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); take(e.dataTransfer.files[0]); }}>
+        {value && !pdf ? <img src={value} alt="" /> : pdf ? <FileText size={28} /> : <ImagePlus size={28} />}
+        {value ? (pdf ? 'PDF hazır, değiştirmek için tıklayın' : 'Değiştirmek için tıklayın') : (pdf ? 'PDF yükle' : 'Fotoğraf yükle')}
+        {value.startsWith('data:') && <small>Kaydedince yayınlanır</small>}
+        <input type="file" hidden accept={pdf ? 'application/pdf' : 'image/jpeg,image/png,image/webp,image/gif'} onChange={e => { take(e.target.files?.[0]); e.target.value = ''; }} />
       </label>
+      <div className="bar" style={{ marginTop: 8 }}>
+        {value && !value.startsWith('data:') && <a className="ghost" href={value} target="_blank" rel="noopener noreferrer">Aç</a>}
+        {value && <button type="button" className="ghost danger" onClick={() => onChange('')}><Trash2 size={14} /> {pdf ? 'PDF\'i kaldır' : 'Fotoğrafı kaldır'}</button>}
+      </div>
     </div>
   );
 };
 
-// A list of records with add and delete.
-function Items<T extends { id: number | string }>({ list, setList, create, addLabel, children }: {
+// A list of records: open one to edit it, reorder, delete one or all.
+function Items<T extends { id: number | string }>({ list, setList, create, addLabel, summary, extra, children }: {
   list: T[]; setList: Set<T[]>; create: () => T; addLabel: string;
+  summary: (item: T) => { title?: string; note?: string; image?: string };
+  extra?: React.ReactNode;
   children: (item: T, change: (patch: Partial<T>) => void) => React.ReactNode;
 }) {
+  const [open, setOpen] = useState<T['id'] | null>(null);
+  const move = (index: number, step: number) => setList(current => {
+    const next = [...current];
+    [next[index], next[index + step]] = [next[index + step], next[index]];
+    return next;
+  });
   return (
     <>
-      <button onClick={() => setList(current => [create(), ...current])} className="flex items-center gap-2 px-4 py-2.5 bg-orange-600 hover:bg-orange-500 rounded-xl text-xs font-black uppercase">
-        <Plus size={14} /> {addLabel}
-      </button>
-      {list.length === 0 && <p className="text-center py-10 text-zinc-500 text-sm">Henüz bir şey eklenmedi.</p>}
-      {list.map(item => (
-        <Card key={item.id}>
-          {children(item, patch => setList(current => current.map(x => x.id === item.id ? { ...x, ...patch } : x)))}
-          <button
-            onClick={() => { if (confirm('Bu kayıt silinsin mi?')) setList(current => current.filter(x => x.id !== item.id)); }}
-            className="flex items-center gap-2 px-3 py-2 text-red-400 hover:bg-red-500/10 rounded-xl text-xs font-bold"
-          >
-            <Trash2 size={14} /> Sil
+      <div className="bar">
+        <button className="btn" onClick={() => { const item = create(); setList(current => [item, ...current]); setOpen(item.id); }}>
+          <Plus size={16} /> {addLabel}
+        </button>
+        {extra}
+        {list.length > 0 && (
+          <button className="ghost danger" style={{ marginInlineStart: 'auto' }} onClick={() => { if (confirm(`Listedeki ${list.length} kaydın hepsi silinsin mi?`)) setList([]); }}>
+            <Trash2 size={14} /> Tümünü sil
           </button>
-        </Card>
-      ))}
+        )}
+      </div>
+      {list.length === 0 && <div className="card empty">Henüz bir şey yok. Yukarıdaki düğmeyle ekleyin.</div>}
+      {list.map((item, index) => {
+        const { title, note, image } = summary(item);
+        return (
+          <section key={item.id} className="card block">
+            <div className="row-head">
+              <button className="open" aria-expanded={open === item.id} onClick={() => setOpen(open === item.id ? null : item.id)}>
+                {image ? <img src={image} alt="" /> : <span className="noimg" />}
+                <span style={{ minWidth: 0 }}><b>{title || 'Başlıksız'}</b><small>{note}</small></span>
+                <ChevronDown size={18} style={{ marginInlineStart: 'auto', flex: 'none' }} />
+              </button>
+              <button className="ghost" aria-label="Yukarı taşı" disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={14} /></button>
+              <button className="ghost" aria-label="Aşağı taşı" disabled={index === list.length - 1} onClick={() => move(index, 1)}><ArrowDown size={14} /></button>
+              <button className="ghost danger" aria-label="Sil" onClick={() => { if (confirm('Bu kayıt silinsin mi?')) setList(current => current.filter(x => x.id !== item.id)); }}><Trash2 size={14} /></button>
+            </div>
+            {open === item.id && children(item, patch => setList(current => current.map(x => x.id === item.id ? { ...x, ...patch } : x)))}
+          </section>
+        );
+      })}
     </>
   );
 }
@@ -122,6 +150,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = props => {
   } = props;
 
   const [tab, setTab] = useState('dash');
+  const [light, setLight] = useState(() => localStorage.getItem('site_theme') === 'light');
+  const toggleTheme = () => {
+    localStorage.setItem('site_theme', light ? 'dark' : 'light');
+    setLight(!light);
+  };
   const [isSaving, setIsSaving] = useState(false);
   const [toast, setToast] = useState(false);
 
@@ -187,264 +220,289 @@ export const AdminPanel: React.FC<AdminPanelProps> = props => {
     reader.readAsText(file);
   };
 
-  const tabs = [
-    { id: 'dash', label: 'Genel Bakış', icon: LayoutDashboard },
-    { id: 'profile', label: 'Profil & Biyografi', icon: User },
-    { id: 'projects', label: 'Projeler', icon: Layers, count: projects.length },
-    { id: 'experience', label: 'Deneyim', icon: Briefcase, count: experience.length },
-    { id: 'academics', label: 'Eğitim & Sertifikalar', icon: Award, count: certificates.length },
-    { id: 'skills', label: 'Yetenekler & Diller', icon: Code },
-    { id: 'code', label: 'Kod Animasyonu', icon: Terminal },
-    { id: 'blogs', label: 'Blog & Yazılar', icon: Edit3, count: blogs.length },
-    { id: 'announcements', label: 'Duyuru Bandı', icon: Megaphone, count: announcements.length },
-    { id: 'contact', label: 'İletişim & Sosyal', icon: AtSign },
-    { id: 'backup', label: 'Yedekleme', icon: Settings },
+  // Empties every section so the site can be filled again from scratch. Nothing is final until saved.
+  const clearAll = () => {
+    if (!confirm('Sitedeki BÜTÜN içerik (yazılar, fotoğraflar, listeler) silinsin mi? Kaydetmeden kalıcı olmaz.')) return;
+    setProfile({
+      name: '', title: '', signature: '', avatar: '', cvUrl: '', logo: '', liveCode: '', codeCard: '',
+      role: emptyText(), heroGreeting: emptyText(), heroDescription: emptyText(), bioGreeting: emptyText(),
+      bioParagraphs: { tr: [], en: [], ar: [] },
+    });
+    setAcademics({ degree: emptyText(), uni: emptyText(), year: emptyText(), experience: [] });
+    setContact({ email: '', github: '', linkedin: '', instagram: '', twitter: '', location: emptyText(), nationality: emptyText() });
+    setSkills({ web: [], programming: [], aiTools: [], aiMl: [], spoken: [] });
+    setProjects([]); setCertificates([]); setBlogs([]); setAnnouncements([]);
+  };
+
+  // Every chosen photo becomes its own certificate.
+  const addCertificatePhotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    const images = await Promise.all(files.map(readFile));
+    setCertificates(current => [
+      ...images.map((image, i) => ({ id: Date.now() + i, title: emptyText(), description: emptyText(), link: '', image })),
+      ...current,
+    ]);
+  };
+
+  const tabs: { id: string; label: string; icon: string; count?: number }[] = [
+    { id: 'dash', label: 'Genel Bakış', icon: '🏠' },
+    { id: 'profile', label: 'Profil & Fotoğraf', icon: '🙂' },
+    { id: 'projects', label: 'Projeler', icon: '🗂️', count: projects.length },
+    { id: 'certificates', label: 'Sertifikalar', icon: '📜', count: certificates.length },
+    { id: 'education', label: 'Eğitim & Deneyim', icon: '🎓', count: experience.length },
+    { id: 'skills', label: 'Yetenekler & Diller', icon: '🧠' },
+    { id: 'code', label: 'Kod Animasyonu', icon: '💻' },
+    { id: 'blogs', label: 'Blog & Yazılar', icon: '✍️', count: blogs.length },
+    { id: 'announcements', label: 'Duyuru Bandı', icon: '📣', count: announcements.length },
+    { id: 'contact', label: 'İletişim & Sosyal', icon: '✉️' },
+    { id: 'backup', label: 'Yedek & Temizlik', icon: '🧹' },
   ];
+  const current = tabs.find(x => x.id === tab)!;
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white flex flex-col md:flex-row font-jakarta antialiased">
-      {toast && (
-        <div className="fixed top-6 right-6 z-[100] flex items-center gap-3 px-6 py-4 bg-green-600 rounded-2xl shadow-2xl">
-          <Check size={20} /> <span className="font-black text-sm">Kaydedildi. Sitede yayında.</span>
-        </div>
-      )}
-
-      <aside className="w-full md:w-72 bg-zinc-900/60 border-r border-white/5 p-5 flex flex-col justify-between gap-6 shrink-0">
-        <div className="space-y-6">
-          <div className="flex items-center gap-3 pb-4 border-b border-white/5">
-            <div className="w-10 h-10 bg-orange-600 rounded-xl flex items-center justify-center font-black text-lg">A</div>
-            <h2 className="font-black text-sm uppercase tracking-wider">Yönetim Paneli</h2>
+    <div className={light ? 'site adm light' : 'site adm'}>
+      {toast && <div className="toast">Kaydedildi. Sitede yayında.</div>}
+      <div className="shell">
+        <aside className="card side">
+          <span className="logo">{profile.logo || 'PANEL'}</span>
+          <div className="who">
+            {profile.avatar && <img src={profile.avatar} alt="" />}
+            <div><b>{profile.name || 'Yönetim'}</b><small>Yönetim paneli</small></div>
           </div>
-          <nav className="flex flex-col gap-1">
-            {tabs.map(({ id, label, icon: Icon, count }) => (
-              <button
-                key={id}
-                onClick={() => setTab(id)}
-                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold ${tab === id ? 'bg-orange-600 text-white' : 'text-zinc-400 hover:text-white hover:bg-white/5'}`}
-              >
-                <span className="flex items-center gap-3"><Icon size={16} /> {label}</span>
-                {!!count && <span className="px-2 py-0.5 text-[10px] font-black rounded-full bg-white/10">{count}</span>}
+          <nav className="menu">
+            {tabs.map(x => (
+              <button key={x.id} aria-current={tab === x.id ? 'page' : undefined} onClick={() => setTab(x.id)}>
+                <span aria-hidden="true">{x.icon}</span> {x.label} {!!x.count && <em>{x.count}</em>}
               </button>
             ))}
           </nav>
-        </div>
-        <div className="pt-4 border-t border-white/5 space-y-2">
-          <button onClick={onReturnToPortfolio} className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 rounded-xl text-xs font-bold">
-            <ArrowLeft size={16} /> Siteyi Gör
-          </button>
-          <button
-            onClick={() => { if (!dirty || confirm('Kaydedilmemiş değişiklikler var. Yine de çıkılsın mı?')) onLogout(); }}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-red-400 hover:bg-red-500/10 rounded-xl text-xs font-bold"
-          >
-            <LogOut size={16} /> Güvenli Çıkış
-          </button>
-        </div>
-      </aside>
-
-      <main className="flex-1 p-6 md:p-10 overflow-y-auto md:max-h-screen">
-        <div className="sticky top-0 z-10 bg-zinc-950 flex flex-wrap justify-between items-center gap-4 mb-8 py-4 border-b border-white/5">
-          <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight">{tabs.find(x => x.id === tab)?.label}</h1>
-          <div className="flex items-center gap-4">
-            {dirty && <span className="text-xs font-bold text-amber-400">Kaydedilmemiş değişiklik var</span>}
-            <button onClick={save} disabled={isSaving} className="flex items-center gap-2 px-6 py-3.5 bg-orange-600 hover:bg-orange-500 rounded-2xl font-black text-xs uppercase tracking-wider disabled:opacity-60">
-              <Save size={16} /> {isSaving ? 'Kaydediliyor...' : 'Değişiklikleri Kaydet'}
+          <div className="side-actions">
+            <button className="ghost" onClick={onReturnToPortfolio}><ArrowLeft size={15} /> Siteyi gör</button>
+            <button className="ghost danger" onClick={() => { if (!dirty || confirm('Kaydedilmemiş değişiklikler var. Yine de çıkılsın mı?')) onLogout(); }}>
+              <LogOut size={15} /> Çıkış
             </button>
           </div>
-        </div>
+        </aside>
 
-        <div className="space-y-6">
-          {tab === 'dash' && (
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-              {[
-                ['projects', 'Projeler', projects.length], ['experience', 'Deneyim', experience.length],
-                ['academics', 'Sertifikalar', certificates.length], ['skills', 'AI Araçları', (skills.aiTools || []).filter(Boolean).length],
-                ['blogs', 'Blog Yazıları', blogs.length], ['announcements', 'Duyurular', announcements.length],
-              ].map(([id, label, value]) => (
-                <button key={id} onClick={() => setTab(id as string)} className="text-left p-6 bg-zinc-900/50 border border-white/5 hover:border-orange-600/40 rounded-3xl">
-                  <p className={LABEL}>{label}</p>
-                  <p className="text-3xl font-black">{value}</p>
-                </button>
-              ))}
+        <div className="main">
+          <header className="card top">
+            <span className="stat"><b>{current.label}</b></span>
+            <div className="links">
+              {dirty && <span className="dirty">Kaydedilmemiş değişiklik var</span>}
+              <button className="theme" onClick={toggleTheme} aria-label={light ? 'Koyu mod' : 'Açık mod'}>{light ? <Moon size={16} /> : <Sun size={16} />}</button>
+              <button className="btn" onClick={save} disabled={isSaving}><Save size={15} /> {isSaving ? 'Kaydediliyor...' : 'Değişiklikleri Kaydet'}</button>
             </div>
-          )}
+          </header>
 
-          {tab === 'profile' && (
-            <>
-              <Card title="Temel Bilgiler">
-                <Field label="Ad Soyad (ilk kelime ana sayfada görünür)" value={profile.name} onChange={name => setProfile({ ...profile, name })} />
-                <Tri label="Ünvan" value={profile.role} onChange={role => setProfile({ ...profile, role })} />
-                <ImageField label="Profil Fotoğrafı" value={profile.avatar} onChange={avatar => setProfile(p => ({ ...p, avatar }))} />
-                <Field label="CV Bağlantısı" value={profile.cvUrl} onChange={cvUrl => setProfile({ ...profile, cvUrl })} />
-              </Card>
-              <Card title="Ana Sayfa Cümlesi">
-                <Tri label="Cümle" rows={3} value={profile.heroDescription} onChange={heroDescription => setProfile({ ...profile, heroDescription })} />
-              </Card>
-              <Card title="Hakkımda" hint="Paragrafları boş bir satırla ayırın.">
-                <Tri label="Selam" value={profile.bioGreeting} onChange={bioGreeting => setProfile({ ...profile, bioGreeting })} />
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                  {LANGS.map(([l, name]) => (
-                    <Field
-                      key={l} label={`Biyografi (${name})`} rows={10} rtl={l === 'ar'}
-                      value={(profile.bioParagraphs?.[l] || []).join('\n\n')}
-                      onChange={v => setProfile({ ...profile, bioParagraphs: { ...profile.bioParagraphs, [l]: v.split('\n\n') } })}
-                    />
-                  ))}
-                </div>
-              </Card>
-            </>
-          )}
+          <main className="page">
+            {tab === 'dash' && (
+              <div className="folders">
+                {tabs.slice(1).map((x, i) => (
+                  <Folder key={x.id} tone={i} title={x.label} count={x.count === undefined ? undefined : `${x.count} kayıt`} labels={[x.icon, x.icon, x.icon]} onClick={() => setTab(x.id)} />
+                ))}
+              </div>
+            )}
 
-          {tab === 'projects' && (
-            <Items<Project>
-              list={projects} setList={setProjects} addLabel="Yeni Proje"
-              create={() => ({ id: Date.now(), title: emptyText(), description: emptyText(), tags: [], category: 'web', github: '', demo: '', image: '' })}
-            >
-              {(p, change) => (
-                <>
-                  <Tri label="Başlık" value={p.title} onChange={title => change({ title })} />
-                  <Tri label="Açıklama" rows={3} value={p.description} onChange={description => change({ description })} />
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <label className="block">
-                      <span className={LABEL}>Klasör</span>
-                      <select className={`${INPUT} bg-zinc-800`} value={p.category} onChange={e => change({ category: e.target.value as Project['category'] })}>
-                        <option value="web">Web</option>
-                        <option value="backend">Backend</option>
-                        <option value="mobile">Mobil</option>
-                      </select>
-                    </label>
-                    <Field label="Teknolojiler (virgülle)" value={p.tags.join(',')} onChange={v => change({ tags: v.split(',') })} />
-                    <Field label="GitHub Bağlantısı" value={p.github} placeholder="https://github.com/aimniv/..." onChange={github => change({ github })} />
-                    <Field label="Canlı Demo Bağlantısı" value={p.demo} placeholder="https://..." onChange={demo => change({ demo })} />
+            {tab === 'profile' && (
+              <>
+                <Block title="Fotoğraf ve CV">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <PhotoField label="Profil fotoğrafı" value={profile.avatar} onChange={avatar => setProfile(p => ({ ...p, avatar }))} />
+                    <PhotoField label="CV (PDF)" pdf value={profile.cvUrl} onChange={cvUrl => setProfile(p => ({ ...p, cvUrl }))} />
                   </div>
-                  <ImageField label="Proje Görseli" value={p.image} onChange={image => change({ image })} />
-                </>
-              )}
-            </Items>
-          )}
-
-          {tab === 'experience' && (
-            <Items<ExperienceItem>
-              list={experience} setList={setExperience} addLabel="Yeni Deneyim"
-              create={() => ({ id: Date.now(), period: '', org: '', role: emptyText() })}
-            >
-              {(x, change) => (
-                <>
+                </Block>
+                <Block title="Temel bilgiler">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <Field label="Tarih" value={x.period} placeholder="07/2025 – 09/2025" onChange={period => change({ period })} />
-                    <Field label="Kurum" value={x.org} onChange={org => change({ org })} />
+                    <Field label="Ad Soyad (ilk kelime ana sayfada görünür)" value={profile.name} onChange={name => setProfile({ ...profile, name })} />
+                    <Field label="Logo yazısı" value={profile.logo} onChange={logo => setProfile({ ...profile, logo })} />
                   </div>
-                  <Tri label="Görev" value={x.role} onChange={role => change({ role })} />
-                </>
-              )}
-            </Items>
-          )}
+                  <Tri label="Ünvan" value={profile.role} onChange={role => setProfile({ ...profile, role })} />
+                  <Tri label="Ana sayfa cümlesi" rows={3} value={profile.heroDescription} onChange={heroDescription => setProfile({ ...profile, heroDescription })} />
+                </Block>
+                <Block title="Hakkımda" hint="Paragrafları boş bir satırla ayırın.">
+                  <Tri label="Selam" value={profile.bioGreeting} onChange={bioGreeting => setProfile({ ...profile, bioGreeting })} />
+                  <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
+                    {LANGS.map(([l, name]) => (
+                      <Field
+                        key={l} label={`Biyografi (${name})`} rows={10} rtl={l === 'ar'}
+                        value={(profile.bioParagraphs?.[l] || []).join('\n\n')}
+                        onChange={v => setProfile({ ...profile, bioParagraphs: { ...profile.bioParagraphs, [l]: v ? v.split('\n\n') : [] } })}
+                      />
+                    ))}
+                  </div>
+                </Block>
+              </>
+            )}
 
-          {tab === 'academics' && (
-            <>
-              <Card title="Eğitim">
-                <Tri label="Bölüm" value={academics.degree} onChange={degree => setAcademics({ ...academics, degree })} />
-                <Tri label="Üniversite" value={academics.uni} onChange={uni => setAcademics({ ...academics, uni })} />
-                <Tri label="Yıl" value={academics.year} onChange={year => setAcademics({ ...academics, year })} />
-              </Card>
-              <Items<CertificateItem>
-                list={certificates} setList={setCertificates} addLabel="Yeni Sertifika"
-                create={() => ({ id: Date.now(), title: emptyText(), description: emptyText(), link: '', image: '' })}
+            {tab === 'projects' && (
+              <Items<Project>
+                list={projects} setList={setProjects} addLabel="Yeni proje"
+                summary={p => ({ title: p.title.tr || p.title.en, note: p.category, image: p.image })}
+                create={() => ({ id: Date.now(), title: emptyText(), description: emptyText(), tags: [], category: 'web', github: '', demo: '', image: '' })}
               >
-                {(cert, change) => (
+                {(p, change) => (
                   <>
-                    <Tri label="Başlık" value={cert.title} onChange={title => change({ title })} />
-                    <Tri label="Açıklama" value={cert.description} onChange={description => change({ description })} />
-                    <Field label="Sertifika Bağlantısı" value={cert.link} placeholder="https://..." onChange={link => change({ link })} />
-                    <ImageField label="Sertifika Görseli" value={cert.image} onChange={image => change({ image })} />
+                    <PhotoField label="Proje fotoğrafı" value={p.image} onChange={image => change({ image })} />
+                    <Tri label="Başlık" value={p.title} onChange={title => change({ title })} />
+                    <Tri label="Açıklama" rows={3} value={p.description} onChange={description => change({ description })} />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <label className="field">
+                        <span>Klasör</span>
+                        <select value={p.category} onChange={e => change({ category: e.target.value as Project['category'] })}>
+                          <option value="web">Web</option>
+                          <option value="backend">Backend</option>
+                          <option value="mobile">Mobil</option>
+                        </select>
+                      </label>
+                      <Field label="Teknolojiler (virgülle)" value={p.tags.join(',')} onChange={v => change({ tags: v.split(',') })} />
+                      <Field label="GitHub bağlantısı" value={p.github} placeholder="https://github.com/aimniv/..." onChange={github => change({ github })} />
+                      <Field label="Canlı demo bağlantısı" value={p.demo} placeholder="https://..." onChange={demo => change({ demo })} />
+                    </div>
                   </>
                 )}
               </Items>
-            </>
-          )}
+            )}
 
-          {tab === 'skills' && (
-            <Card>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <Lines label="AI Araçları" value={skills.aiTools} onChange={aiTools => setSkills({ ...skills, aiTools })} />
-                <Lines label="AI / ML" value={skills.aiMl} onChange={aiMl => setSkills({ ...skills, aiMl })} />
-                <Lines label="Web Teknolojileri" value={skills.web} onChange={web => setSkills({ ...skills, web })} />
-                <Lines label="Programlama Dilleri" value={skills.programming} onChange={programming => setSkills({ ...skills, programming })} />
-                <Lines label="Konuştuğum Diller" value={skills.spoken} onChange={spoken => setSkills({ ...skills, spoken })} />
-              </div>
-            </Card>
-          )}
-
-          {tab === 'code' && (
-            <Card hint="Boş bırakırsanız sitede görünmez." title="Sitedeki Kodlar">
-              <Field label="Fotoğrafın arkasında akan kod" rows={16} code value={profile.liveCode} onChange={liveCode => setProfile({ ...profile, liveCode })} />
-              <Field label="Ana sayfanın altındaki kod kartı" rows={11} code value={profile.codeCard} onChange={codeCard => setProfile({ ...profile, codeCard })} />
-            </Card>
-          )}
-
-          {tab === 'blogs' && (
-            <Items<BlogPost>
-              list={blogs} setList={setBlogs} addLabel="Yeni Yazı"
-              create={() => ({ id: Date.now(), title: emptyText(), excerpt: emptyText(), date: new Date().toISOString().split('T')[0], category: '' })}
-            >
-              {(post, change) => (
-                <>
-                  <Tri label="Başlık" value={post.title} onChange={title => change({ title })} />
-                  <Tri label="Özet" rows={3} value={post.excerpt} onChange={excerpt => change({ excerpt })} />
-                  <div className="grid grid-cols-2 gap-3">
-                    <Field label="Kategori" value={post.category} onChange={category => change({ category })} />
-                    <Field label="Tarih" value={post.date} onChange={date => change({ date })} />
-                  </div>
-                </>
-              )}
-            </Items>
-          )}
-
-          {tab === 'announcements' && (
-            <Items<Announcement>
-              list={announcements} setList={setAnnouncements} addLabel="Yeni Duyuru"
-              create={() => ({ id: Date.now().toString(), title: '', content: '', date: new Date().toLocaleDateString('tr-TR'), status: 'published' })}
-            >
-              {(ann, change) => (
-                <>
-                  <Field label="Başlık" value={ann.title} onChange={title => change({ title })} />
-                  <Field label="Metin" value={ann.content} onChange={text => change({ content: text })} />
-                  <label className="flex items-center gap-2 text-xs font-bold text-zinc-300">
-                    <input type="checkbox" checked={ann.status === 'published'} onChange={e => change({ status: e.target.checked ? 'published' : 'draft' })} />
-                    Sitede göster
+            {tab === 'certificates' && (
+              <Items<CertificateItem>
+                list={certificates} setList={setCertificates} addLabel="Boş sertifika"
+                summary={x => ({ title: x.title?.tr || x.title?.en, note: x.image ? 'Fotoğraflı' : 'Fotoğraf yok', image: x.image })}
+                create={() => ({ id: Date.now(), title: emptyText(), description: emptyText(), link: '', image: '' })}
+                extra={(
+                  <label className="btn" style={{ cursor: 'pointer' }}>
+                    <ImagePlus size={16} /> Sertifika fotoğrafı ekle
+                    <input type="file" hidden multiple accept="image/jpeg,image/png,image/webp,image/gif" onChange={addCertificatePhotos} />
                   </label>
-                </>
-              )}
-            </Items>
-          )}
+                )}
+              >
+                {(cert, change) => (
+                  <>
+                    <PhotoField label="Sertifika fotoğrafı" value={cert.image} onChange={image => change({ image })} />
+                    <Tri label="Başlık" value={cert.title} onChange={title => change({ title })} />
+                    <Tri label="Açıklama" value={cert.description} onChange={description => change({ description })} />
+                    <Field label="Sertifika bağlantısı" value={cert.link} placeholder="https://..." onChange={link => change({ link })} />
+                  </>
+                )}
+              </Items>
+            )}
 
-          {tab === 'contact' && (
-            <Card title="İletişim">
-              <Field label="E-posta" value={contact.email} onChange={email => setContact({ ...contact, email })} />
-              <Tri label="Konum" value={contact.location} onChange={location => setContact({ ...contact, location })} />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <Field label="GitHub" value={contact.github} onChange={github => setContact({ ...contact, github })} />
-                <Field label="LinkedIn" value={contact.linkedin} onChange={linkedin => setContact({ ...contact, linkedin })} />
-                <Field label="Instagram" value={contact.instagram} onChange={instagram => setContact({ ...contact, instagram })} />
-                <Field label="X (Twitter)" value={contact.twitter} onChange={twitter => setContact({ ...contact, twitter })} />
-              </div>
-            </Card>
-          )}
+            {tab === 'education' && (
+              <>
+                <Block title="Eğitim">
+                  <Tri label="Bölüm" value={academics.degree} onChange={degree => setAcademics({ ...academics, degree })} />
+                  <Tri label="Üniversite" value={academics.uni} onChange={uni => setAcademics({ ...academics, uni })} />
+                  <Tri label="Yıl" value={academics.year} onChange={year => setAcademics({ ...academics, year })} />
+                </Block>
+                <Items<ExperienceItem>
+                  list={experience} setList={setExperience} addLabel="Yeni deneyim"
+                  summary={x => ({ title: x.role.tr || x.role.en, note: [x.org, x.period].filter(Boolean).join(' · ') })}
+                  create={() => ({ id: Date.now(), period: '', org: '', role: emptyText() })}
+                >
+                  {(x, change) => (
+                    <>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <Field label="Tarih" value={x.period} placeholder="07/2025 – 09/2025" onChange={period => change({ period })} />
+                        <Field label="Kurum" value={x.org} onChange={org => change({ org })} />
+                      </div>
+                      <Tri label="Görev" value={x.role} onChange={role => change({ role })} />
+                    </>
+                  )}
+                </Items>
+              </>
+            )}
 
-          {tab === 'backup' && (
-            <Card title="Yedekleme" hint="Tüm içeriği bir dosyaya indirin veya o dosyadan geri yükleyin.">
-              <div className="flex flex-wrap gap-3">
-                <button onClick={exportBackup} className="flex items-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-black uppercase">
-                  <Download size={16} /> Yedek İndir
-                </button>
-                <label className="flex items-center gap-2 px-5 py-3 bg-white/5 hover:bg-white/10 rounded-xl text-xs font-black uppercase cursor-pointer">
-                  <Upload size={16} /> Yedek Yükle
-                  <input type="file" accept=".json" className="hidden" onChange={importBackup} />
-                </label>
-              </div>
-            </Card>
-          )}
+            {tab === 'skills' && (
+              <Block>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <Lines label="AI Araçları" value={skills.aiTools} onChange={aiTools => setSkills({ ...skills, aiTools })} />
+                  <Lines label="AI / ML" value={skills.aiMl} onChange={aiMl => setSkills({ ...skills, aiMl })} />
+                  <Lines label="Web Teknolojileri" value={skills.web} onChange={web => setSkills({ ...skills, web })} />
+                  <Lines label="Programlama Dilleri" value={skills.programming} onChange={programming => setSkills({ ...skills, programming })} />
+                  <Lines label="Konuştuğum Diller" value={skills.spoken} onChange={spoken => setSkills({ ...skills, spoken })} />
+                </div>
+              </Block>
+            )}
+
+            {tab === 'code' && (
+              <Block title="Sitedeki kodlar" hint="Boş bırakırsanız sitede görünmez.">
+                <Field label="Fotoğrafın arkasında akan kod" rows={16} mono value={profile.liveCode} onChange={liveCode => setProfile({ ...profile, liveCode })} />
+                <Field label="Ana sayfanın altındaki kod kartı" rows={11} mono value={profile.codeCard} onChange={codeCard => setProfile({ ...profile, codeCard })} />
+              </Block>
+            )}
+
+            {tab === 'blogs' && (
+              <Items<BlogPost>
+                list={blogs} setList={setBlogs} addLabel="Yeni yazı"
+                summary={x => ({ title: x.title.tr || x.title.en, note: x.date })}
+                create={() => ({ id: Date.now(), title: emptyText(), excerpt: emptyText(), date: new Date().toISOString().split('T')[0], category: '' })}
+              >
+                {(post, change) => (
+                  <>
+                    <Tri label="Başlık" value={post.title} onChange={title => change({ title })} />
+                    <Tri label="Özet" rows={3} value={post.excerpt} onChange={excerpt => change({ excerpt })} />
+                    <div className="grid grid-cols-2 gap-3">
+                      <Field label="Kategori" value={post.category} onChange={category => change({ category })} />
+                      <Field label="Tarih" value={post.date} onChange={date => change({ date })} />
+                    </div>
+                  </>
+                )}
+              </Items>
+            )}
+
+            {tab === 'announcements' && (
+              <Items<Announcement>
+                list={announcements} setList={setAnnouncements} addLabel="Yeni duyuru"
+                summary={x => ({ title: x.title, note: x.status === 'published' ? 'Sitede görünüyor' : 'Gizli' })}
+                create={() => ({ id: Date.now().toString(), title: '', content: '', date: new Date().toLocaleDateString('tr-TR'), status: 'published' })}
+              >
+                {(ann, change) => (
+                  <>
+                    <Field label="Başlık" value={ann.title} onChange={title => change({ title })} />
+                    <Field label="Metin" value={ann.content} onChange={text => change({ content: text })} />
+                    <label className="bar">
+                      <input type="checkbox" checked={ann.status === 'published'} onChange={e => change({ status: e.target.checked ? 'published' : 'draft' })} />
+                      Sitede göster
+                    </label>
+                  </>
+                )}
+              </Items>
+            )}
+
+            {tab === 'contact' && (
+              <Block title="İletişim" hint="Boş bıraktığınız alan sitede görünmez.">
+                <Field label="E-posta" value={contact.email} onChange={email => setContact({ ...contact, email })} />
+                <Tri label="Konum" value={contact.location} onChange={location => setContact({ ...contact, location })} />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Field label="GitHub" value={contact.github} onChange={github => setContact({ ...contact, github })} />
+                  <Field label="LinkedIn" value={contact.linkedin} onChange={linkedin => setContact({ ...contact, linkedin })} />
+                  <Field label="Instagram" value={contact.instagram} onChange={instagram => setContact({ ...contact, instagram })} />
+                  <Field label="X (Twitter)" value={contact.twitter} onChange={twitter => setContact({ ...contact, twitter })} />
+                </div>
+              </Block>
+            )}
+
+            {tab === 'backup' && (
+              <>
+                <Block title="Yedek" hint="Tüm içeriği bir dosyaya indirin veya o dosyadan geri yükleyin.">
+                  <div className="bar">
+                    <button className="btn" onClick={exportBackup}><Download size={16} /> Yedek indir</button>
+                    <label className="ghost">
+                      <Upload size={15} /> Yedek yükle
+                      <input type="file" accept=".json" hidden onChange={importBackup} />
+                    </label>
+                  </div>
+                </Block>
+                <Block title="Sıfırdan başla" hint="Bütün listeleri, yazıları ve fotoğrafları boşaltır. Önce yedek indirin. Kaydedene kadar site değişmez.">
+                  <div className="bar">
+                    <button className="ghost danger" onClick={clearAll}><Trash2 size={15} /> Tüm içeriği sil</button>
+                  </div>
+                </Block>
+              </>
+            )}
+          </main>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

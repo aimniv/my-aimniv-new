@@ -30,6 +30,7 @@ const IMAGE_TYPES: Record<string, string> = {
   'image/png': 'png',
   'image/webp': 'webp',
   'image/gif': 'gif',
+  'application/pdf': 'pdf',
 };
 const SESSION_TTL_SECONDS = 60 * 60 * 8;
 const MAX_FAILED_ATTEMPTS = 5;
@@ -118,6 +119,7 @@ const looksLikeImage = (buf: Buffer, type: string) => {
   if (type === 'image/webp') {
     return buf.subarray(0, 4).toString('latin1') === 'RIFF' && buf.subarray(8, 12).toString('latin1') === 'WEBP';
   }
+  if (type === 'application/pdf') return buf.subarray(0, 5).toString('latin1') === '%PDF-';
   return false;
 };
 
@@ -145,7 +147,7 @@ const handleContent = async (req: Request, authed: () => boolean) => {
 
     const text = await req.text();
     if (text.length > MAX_CONTENT_BYTES) return json({ error: 'Content too large' }, 413);
-    if (/"data:image\//.test(text)) return json({ error: 'Images must be uploaded first' }, 400);
+    if (/"data:(image|application\/pdf)/.test(text)) return json({ error: 'Images must be uploaded first' }, 400);
 
     let body: Record<string, unknown>;
     try {

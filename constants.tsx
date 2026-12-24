@@ -333,6 +333,7 @@ export const INITIAL_PROFILE: SiteProfile = {
   avatar: "https://i.imageupload.app/0efdab01b10f156789ab.jpeg",
   title: "Bilgisayar Mühendisi",
   signature: "Aymen Ibrahim",
+  logo: "AIMNIV",
   role: { tr: "Bilgisayar Mühendisi", en: "Computer Engineer", ar: "مهندس حاسوب" },
   liveCode: `import torch
 from rag import Pipeline
