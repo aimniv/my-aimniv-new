@@ -50,3 +50,9 @@
   .adm .menu { flex-direction: row; flex-wrap: wrap; }
   .adm .top { position: static; }
 }
+
+/* Confirm and message boxes (dialog.ts) */
+.adm dialog.ask { margin: auto; width: min(420px, calc(100vw - 32px)); padding: 24px; color: var(--ink); }
+.adm dialog.ask::backdrop { background: rgba(0, 0, 0, .6); backdrop-filter: blur(3px); }
+.adm dialog.ask p { font-size: 17px; font-weight: 500; white-space: pre-line; margin-bottom: 20px; }
+.adm dialog.ask form { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }

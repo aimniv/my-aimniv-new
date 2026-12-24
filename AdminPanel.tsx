@@ -8,6 +8,7 @@ import {
   Save, Sun, Trash2, Upload,
 } from 'lucide-react';
 import { Folder } from './Site';
+import { ask, tell } from './dialog';
 import './site.css';
 import './admin.css';
 
@@ -73,7 +74,7 @@ const Lines: React.FC<{ label: string; value?: string[]; onChange: (v: string[])
 const PhotoField: React.FC<{ label: string; value?: string; onChange: (v: string) => void; pdf?: boolean }> = ({ label, value = '', onChange, pdf }) => {
   const take = async (file?: File) => {
     if (!file) return;
-    if (file.size > 4 * 1024 * 1024 && (pdf || file.type === 'image/gif')) { alert('Dosya 4 MB\'tan küçük olmalı.'); return; }
+    if (file.size > 4 * 1024 * 1024 && (pdf || file.type === 'image/gif')) { tell('Dosya 4 MB\'tan küçük olmalı.'); return; }
     onChange(await readFile(file));
   };
   return (
@@ -114,7 +115,7 @@ function Items<T extends { id: number | string }>({ list, setList, create, addLa
         </button>
         {extra}
         {list.length > 0 && (
-          <button className="ghost danger" style={{ marginInlineStart: 'auto' }} onClick={() => { if (confirm(`Listedeki ${list.length} kaydın hepsi silinsin mi?`)) setList([]); }}>
+          <button className="ghost danger" style={{ marginInlineStart: 'auto' }} onClick={async () => { if (await ask(`Listedeki ${list.length} kaydın hepsi silinsin mi?`)) setList([]); }}>
             <Trash2 size={14} /> Tümünü sil
           </button>
         )}
@@ -132,7 +133,7 @@ function Items<T extends { id: number | string }>({ list, setList, create, addLa
               </button>
               <button className="ghost" aria-label="Yukarı taşı" disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={14} /></button>
               <button className="ghost" aria-label="Aşağı taşı" disabled={index === list.length - 1} onClick={() => move(index, 1)}><ArrowDown size={14} /></button>
-              <button className="ghost danger" aria-label="Sil" onClick={() => { if (confirm('Bu kayıt silinsin mi?')) setList(current => current.filter(x => x.id !== item.id)); }}><Trash2 size={14} /></button>
+              <button className="ghost danger" aria-label="Sil" onClick={async () => { if (await ask('Bu kayıt silinsin mi?')) setList(current => current.filter(x => x.id !== item.id)); }}><Trash2 size={14} /></button>
             </div>
             {open === item.id && children(item, patch => setList(current => current.map(x => x.id === item.id ? { ...x, ...patch } : x)))}
           </section>
@@ -212,17 +213,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = props => {
         if (data.announcements) setAnnouncements(data.announcements);
         if (data.projects) setProjects(data.projects);
         if (data.blogs) setBlogs(data.blogs);
-        alert('Yedek yüklendi. Kalıcı olması için "Değişiklikleri Kaydet" düğmesine basın.');
+        tell('Yedek yüklendi. Kalıcı olması için "Değişiklikleri Kaydet" düğmesine basın.');
       } catch {
-        alert('Geçersiz JSON dosyası!');
+        tell('Geçersiz JSON dosyası!');
       }
     };
     reader.readAsText(file);
   };
 
   // Empties every section so the site can be filled again from scratch. Nothing is final until saved.
-  const clearAll = () => {
-    if (!confirm('Sitedeki BÜTÜN içerik (yazılar, fotoğraflar, listeler) silinsin mi? Kaydetmeden kalıcı olmaz.')) return;
+  const clearAll = async () => {
+    if (!await ask('Sitedeki BÜTÜN içerik (yazılar, fotoğraflar, listeler) silinsin mi? Kaydetmeden kalıcı olmaz.')) return;
     setProfile({
       name: '', title: '', signature: '', avatar: '', cvUrl: '', logo: '', liveCode: '', codeCard: '',
       role: emptyText(), heroGreeting: emptyText(), heroDescription: emptyText(), bioGreeting: emptyText(),
@@ -279,7 +280,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = props => {
           </nav>
           <div className="side-actions">
             <button className="ghost" onClick={onReturnToPortfolio}><ArrowLeft size={15} /> Siteyi gör</button>
-            <button className="ghost danger" onClick={() => { if (!dirty || confirm('Kaydedilmemiş değişiklikler var. Yine de çıkılsın mı?')) onLogout(); }}>
+            <button className="ghost danger" onClick={async () => { if (!dirty || await ask('Kaydedilmemiş değişiklikler var. Yine de çıkılsın mı?', 'Evet, çık')) onLogout(); }}>
               <LogOut size={15} /> Çıkış
             </button>
           </div>

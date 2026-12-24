@@ -10,6 +10,7 @@ import {
   INITIAL_PROFILE, INITIAL_ACADEMICS, INITIAL_CERTIFICATES, INITIAL_SKILLS, INITIAL_CONTACT 
 } from './constants';
 import { upgradeContent } from './contentUpgrade';
+import { tell } from './dialog';
 import { fetchServerContent, saveServerContent, SiteContent } from './contentSync';
 import { AdminPanel } from './AdminPanel';
 import { Site } from './Site';
@@ -110,7 +111,7 @@ const App: React.FC = () => {
       await pushContentToServer(contentRef.current);
       return true;
     } catch (error) {
-      alert(`Değişiklikler bu tarayıcıya kaydedildi ama sunucuya kaydedilemedi, ziyaretçiler görmez.\n\n${(error as Error).message}`);
+      tell(`Değişiklikler bu tarayıcıya kaydedildi ama sunucuya kaydedilemedi, ziyaretçiler görmez.\n\n${(error as Error).message}`);
       return false;
     }
   };
