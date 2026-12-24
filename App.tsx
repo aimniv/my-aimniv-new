@@ -1,21 +1,18 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { 
-  Language, Announcement, Course, Project, BlogPost, Message, SocialPost, SocialPostType,
+  Language, Announcement, Project, BlogPost,
   SiteProfile, AcademicsInfo, CertificateItem, SkillsData, ContactInfo 
 } from './types';
 import { translations } from './translations';
 import { 
-  PROJECTS, SKILLS, BLOG_POSTS, CERTIFICATES, COURSES,
-  INITIAL_PROFILE, INITIAL_ACADEMICS, INITIAL_CERTIFICATES, INITIAL_SKILLS, INITIAL_CONTACT, OLD_BIO_PARAGRAPHS, OLD_LOCATION, OLD_CERTIFICATES
+  PROJECTS, BLOG_POSTS, 
+  INITIAL_PROFILE, INITIAL_ACADEMICS, INITIAL_CERTIFICATES, INITIAL_SKILLS, INITIAL_CONTACT 
 } from './constants';
+import { upgradeContent } from './contentUpgrade';
 import { fetchServerContent, saveServerContent, SiteContent } from './contentSync';
-import { INITIAL_POSTS } from './mockPosts';
 import { AdminPanel } from './AdminPanel';
 import { Site } from './Site';
-
-// Saved content may still point at the previous CV host.
-const OLD_CV_URL = 'https://aimnux.netlify.app/aymen_ibrahim_hmood_cv.pdf';
 
 // --- DATA SERVICE (LocalStorage) ---
 const storage = {
@@ -40,59 +37,48 @@ const App: React.FC = () => {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [contentVersion, setContentVersion] = useState(0);
   const [contentReady, setContentReady] = useState(false);
-  const [profile, setProfile] = useState<SiteProfile>(() => storage.get('site_profile', INITIAL_PROFILE));
-  const [academics, setAcademics] = useState<AcademicsInfo>(() => storage.get('academics_info', INITIAL_ACADEMICS));
-  const [certificates, setCertificates] = useState<CertificateItem[]>(() => storage.get('certificates', INITIAL_CERTIFICATES));
-  const [skills, setSkills] = useState<SkillsData>(() => storage.get('skills', INITIAL_SKILLS));
-  const [contact, setContact] = useState<ContactInfo>(() => {
-    const saved = storage.get('contact_info', null);
-    if (saved) {
-      return {
-        ...INITIAL_CONTACT,
-        ...saved,
-        github: saved.github && saved.github !== 'https://github.com' ? saved.github : INITIAL_CONTACT.github,
-        linkedin: saved.linkedin && saved.linkedin !== 'https://linkedin.com' ? saved.linkedin : INITIAL_CONTACT.linkedin,
-        instagram: saved.instagram && saved.instagram !== 'https://instagram.com' ? saved.instagram : INITIAL_CONTACT.instagram,
-        twitter: saved.twitter && saved.twitter !== 'https://x.com' ? saved.twitter : INITIAL_CONTACT.twitter
-      };
-    }
-    return INITIAL_CONTACT;
-  });
+  // Cached copy from the last visit, used until the server answers.
+  const [cached] = useState(() => upgradeContent({
+    profile: storage.get('site_profile', INITIAL_PROFILE),
+    academics: storage.get('academics_info', INITIAL_ACADEMICS),
+    certificates: storage.get('certificates', INITIAL_CERTIFICATES),
+    skills: storage.get('skills', INITIAL_SKILLS),
+    contact: storage.get('contact_info', INITIAL_CONTACT),
+  }));
+  const [profile, setProfile] = useState<SiteProfile>(cached.profile);
+  const [academics, setAcademics] = useState<AcademicsInfo>(cached.academics);
+  const [certificates, setCertificates] = useState<CertificateItem[]>(cached.certificates!);
+  const [skills, setSkills] = useState<SkillsData>(cached.skills);
+  const [contact, setContact] = useState<ContactInfo>(cached.contact);
   const [announcements, setAnnouncements] = useState<Announcement[]>(() => storage.get('announcements', []));
-  const [courses, setCourses] = useState<Course[]>(() => {
-    const saved = storage.get('courses', []);
-    return (saved && saved.length > 0) ? saved : COURSES;
-  });
   const [projects, setProjects] = useState<Project[]>(() => storage.get('projects', PROJECTS));
   const [blogs, setBlogs] = useState<BlogPost[]>(() => storage.get('blogs', BLOG_POSTS));
-  const [messages, setMessages] = useState<Message[]>(() => storage.get('messages', []));
-  const [socialPosts, setSocialPosts] = useState<SocialPost[]>(() => {
-    const saved = localStorage.getItem('social_posts');
-    return saved ? JSON.parse(saved) : INITIAL_POSTS;
-  });
+  // Courses and posts have no page or editor any more; what was stored is kept untouched.
+  const hiddenRef = useRef<Pick<SiteContent, 'courses' | 'socialPosts'>>({});
 
   // Always holds the latest content so debounced/async saves never use stale state.
   const contentRef = useRef<SiteContent>({});
-  contentRef.current = { profile, academics, certificates, skills, contact, announcements, courses, projects, blogs, socialPosts };
+  contentRef.current = { ...hiddenRef.current, profile, academics, certificates, skills, contact, announcements, projects, blogs };
 
-  const applyContent = (c: SiteContent) => {
+  const applyContent = (raw: SiteContent) => {
+    const c = upgradeContent(raw);
+    hiddenRef.current = { courses: c.courses, socialPosts: c.socialPosts };
     if (c.profile) { setProfile(c.profile); storage.set('site_profile', c.profile); }
     if (c.academics) { setAcademics(c.academics); storage.set('academics_info', c.academics); }
     if (c.certificates) { setCertificates(c.certificates); storage.set('certificates', c.certificates); }
     if (c.skills) { setSkills(c.skills); storage.set('skills', c.skills); }
-    if (c.contact) { const merged = { ...INITIAL_CONTACT, ...c.contact }; setContact(merged); storage.set('contact_info', merged); }
+    if (c.contact) { setContact(c.contact); storage.set('contact_info', c.contact); }
     if (c.announcements) { setAnnouncements(c.announcements); storage.set('announcements', c.announcements); }
-    if (c.courses) { setCourses(c.courses); storage.set('courses', c.courses); }
     if (c.projects) { setProjects(c.projects); storage.set('projects', c.projects); }
     if (c.blogs) { setBlogs(c.blogs); storage.set('blogs', c.blogs); }
-    if (c.socialPosts) { setSocialPosts(c.socialPosts); localStorage.setItem('social_posts', JSON.stringify(c.socialPosts)); }
   };
 
   // Visitors get the content the admin saved on the server (falls back to built-in defaults).
   // The page stays blank until it arrives (max 1.5 s) so visitors never see default content flash first.
   useEffect(() => {
     let cancelled = false;
-    const giveUp = setTimeout(() => setContentReady(true), 1500);
+    // The admin panel always waits for the server, so a slow answer can't overwrite edits.
+    const giveUp = isAdminPath() ? undefined : setTimeout(() => setContentReady(true), 1500);
     fetchServerContent().then(serverContent => {
       if (cancelled) return;
       if (serverContent) {
@@ -118,11 +104,8 @@ const App: React.FC = () => {
     storage.set('skills', skills);
     storage.set('contact_info', contact);
     storage.set('announcements', announcements);
-    storage.set('courses', courses);
     storage.set('projects', projects);
     storage.set('blogs', blogs);
-    storage.set('messages', messages);
-    localStorage.setItem('social_posts', JSON.stringify(socialPosts));
     try {
       await pushContentToServer(contentRef.current);
       return true;
@@ -132,30 +115,7 @@ const App: React.FC = () => {
     }
   };
 
-  const handleResetDefaults = async () => {
-    if (confirm('Tüm ayarları ve verileri varsayılana sıfırlamak istediğinize emin misiniz?')) {
-      const defaults: SiteContent = {
-        profile: INITIAL_PROFILE, academics: INITIAL_ACADEMICS, certificates: INITIAL_CERTIFICATES,
-        skills: INITIAL_SKILLS, contact: INITIAL_CONTACT, courses: COURSES, projects: PROJECTS,
-        blogs: BLOG_POSTS, announcements: [], socialPosts: INITIAL_POSTS,
-      };
-      applyContent(defaults);
-      try {
-        await pushContentToServer(defaults);
-      } catch (error) {
-        alert(`Varsayılanlar bu tarayıcıda uygulandı ama sunucuya kaydedilemedi.\n\n${(error as Error).message}`);
-      }
-    }
-  };
-
   const t = translations[lang];
-
-  useEffect(() => {
-    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-    setContact(c => same(c.location, OLD_LOCATION) ? { ...c, location: INITIAL_CONTACT.location } : c);
-    setProfile(p => same(p.bioParagraphs, OLD_BIO_PARAGRAPHS) ? { ...p, bioParagraphs: INITIAL_PROFILE.bioParagraphs } : p);
-    setCertificates(list => same(list, OLD_CERTIFICATES) ? [] : list);
-  }, [contentVersion, contentReady]);
 
   // Keep the URL in sync with the view: /admin <-> admin panel.
   useEffect(() => {
@@ -261,18 +221,14 @@ const App: React.FC = () => {
         onLogout={handleAdminLogout} 
         onReturnToPortfolio={() => setCurrentView('portfolio')}
         announcements={announcements} setAnnouncements={setAnnouncements}
-        courses={courses} setCourses={setCourses}
         projects={projects} setProjects={setProjects}
         blogs={blogs} setBlogs={setBlogs}
-        messages={messages} setMessages={setMessages}
         profile={profile} setProfile={setProfile}
         academics={academics} setAcademics={setAcademics}
         certificates={certificates} setCertificates={setCertificates}
         skills={skills} setSkills={setSkills}
         contact={contact} setContact={setContact}
-        socialPosts={socialPosts} setSocialPosts={setSocialPosts}
         onSaveAll={handleSaveAllFromAdmin}
-        onResetDefaults={handleResetDefaults}
       />
     );
   }
@@ -281,9 +237,9 @@ const App: React.FC = () => {
     <Site
       lang={lang} setLang={setLang}
       profile={profile}
-      cvUrl={!profile.cvUrl || profile.cvUrl === OLD_CV_URL ? INITIAL_PROFILE.cvUrl : profile.cvUrl}
+      cvUrl={profile.cvUrl || INITIAL_PROFILE.cvUrl}
       academics={academics} certificates={certificates} skills={skills} contact={contact}
-      announcements={activeAnnouncements} courses={courses} projects={projects} blogs={blogs}
+      announcements={activeAnnouncements} projects={projects} blogs={blogs}
     />
   );
 };

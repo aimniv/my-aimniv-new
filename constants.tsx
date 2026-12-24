@@ -317,7 +317,12 @@ export const SKILLS: SkillsData = {
   programming: ["Java", "C", "C++", "C#", "Python", "SQL"]
 };
 
-export const INITIAL_SKILLS: SkillsData = SKILLS;
+export const INITIAL_SKILLS: SkillsData = {
+  ...SKILLS,
+  aiTools: ['Claude Code', 'Claude Skills', 'Codex', 'ChatGPT', 'Gemini', 'Antigravity', 'AI Agents'],
+  aiMl: ['Deep Learning', 'TensorFlow', 'PyTorch', 'Computer Vision', 'NLP', 'RAG'],
+  spoken: ['Arabic', 'Turkish', 'English'],
+};
 
 export const INITIAL_CERTIFICATES: CertificateItem[] = [];
 
@@ -328,6 +333,33 @@ export const INITIAL_PROFILE: SiteProfile = {
   avatar: "https://i.imageupload.app/0efdab01b10f156789ab.jpeg",
   title: "Bilgisayar Mühendisi",
   signature: "Aymen Ibrahim",
+  role: { tr: "Bilgisayar Mühendisi", en: "Computer Engineer", ar: "مهندس حاسوب" },
+  liveCode: `import torch
+from rag import Pipeline
+
+const engineer = 'Aymen';
+model = MobileNetV2(classes=15)
+app.get('/api/projects', list)
+for epoch in range(20):
+    loss = train(model, data)
+SELECT * FROM students;
+useEffect(() => build(), []);
+docs = retriever.search(query)
+git commit -m "ship it"
+if (idea) { code(); deploy(); }
+def transcribe(audio):
+    return diarize(audio)
+npm run build
+double ema = iMA(_Symbol, 20);`,
+  codeCard: `const aymen = {
+  role: 'Computer Engineer',
+  location: 'Istanbul',
+  university: 'Iskenderun Technical University',
+  stack: ['Python', 'React', 'Node.js', 'PyTorch', 'TensorFlow'],
+  aiTools: ['Claude Code', 'Codex', 'ChatGPT', 'Gemini', 'Antigravity'],
+  focus: ['Full-Stack', 'AI', 'Computer Vision', 'RAG'],
+  speaks: ['Arabic', 'Turkish', 'English'],
+};`,
   cvUrl: "/Aymen_Ibrahim_Hammood_CV.pdf",
   heroGreeting: {
     tr: "Merhaba, ben Aymen!",
@@ -364,6 +396,11 @@ export const INITIAL_PROFILE: SiteProfile = {
 };
 
 export const INITIAL_ACADEMICS: AcademicsInfo = {
+  experience: [
+  { id: 1, period: '07/2025 – 09/2025', org: 'AlgoritmaX, Istanbul', role: { en: 'Full-Stack Developer Intern', tr: 'Full-Stack Geliştirici Stajyeri', ar: 'متدرب تطوير متكامل' } },
+  { id: 2, period: '04/2024 –', org: 'ISTE AI Club', role: { en: 'President & Software Developer', tr: 'Başkan ve Yazılım Geliştirici', ar: 'رئيس النادي ومطور برمجيات' } },
+  { id: 3, period: '01/2024 –', org: 'ISTE Iraqi Students Association', role: { en: 'Software Developer & Active Member', tr: 'Yazılım Geliştirici ve Aktif Üye', ar: 'مطور برمجيات وعضو فعّال' } },
+  ],
   degree: {
     tr: "BİLGİSAYAR MÜHENDİSİ",
     en: "COMPUTER ENGINEER",

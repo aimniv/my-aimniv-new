@@ -136,7 +136,17 @@ export interface CertificateItem {
   link?: string;
 }
 
+export interface ExperienceItem {
+  id: number;
+  period: string;
+  org: string;
+  role: Record<Language, string>;
+}
+
 export interface SiteProfile {
+  role?: Record<Language, string>;
+  codeCard?: string;
+  liveCode?: string;
   name: string;
   avatar: string;
   title: string;
@@ -149,12 +159,16 @@ export interface SiteProfile {
 }
 
 export interface AcademicsInfo {
+  experience?: ExperienceItem[];
   degree: Record<Language, string>;
   uni: Record<Language, string>;
   year: Record<Language, string>;
 }
 
 export interface SkillsData {
+  aiTools?: string[];
+  aiMl?: string[];
+  spoken?: string[];
   web: string[];
   programming: string[];
 }

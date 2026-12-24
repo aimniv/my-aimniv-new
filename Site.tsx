@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Clock, Github, Instagram, Linkedin, Mail, Moon, Sun, Twitter } from 'lucide-react';
 import {
-  Language, Announcement, Course, Project, BlogPost, SiteProfile, AcademicsInfo,
+  Language, Announcement, Project, BlogPost, SiteProfile, AcademicsInfo,
   CertificateItem, SkillsData, ContactInfo,
 } from './types';
 import { translations } from './translations';
@@ -9,66 +9,24 @@ import './site.css';
 
 const COPY = {
   en: {
-    hey: "Hey, I'm", from: 'from', student: 'Computer Engineer', experience: 'Experience', projects: 'Projects', certificates: 'Certificates', allProjects: 'Projects', certsNav: 'Certificates', aboutNav: 'About me',
+    hey: "Hey, I'm", from: 'from', experience: 'Experience', projects: 'Projects', certificates: 'Certificates', allProjects: 'Projects', certsNav: 'Certificates', aboutNav: 'About me',
     languages: 'Languages', work: 'Selected work', items: 'items', web: 'Web Development', backend: 'Backend',
     mobile: 'Mobile Apps', about: 'About & Skills', education: 'Education', back: 'Back', copy: 'Copy', copied: 'Copied',
-    together: "Let's work together", based: 'Based in', source: 'Source code', view: 'View certificate', demo: 'Live demo', languageList: 'Arabic · Turkish · English',
+    together: "Let's work together", based: 'Based in', source: 'Source code', view: 'View certificate', demo: 'Live demo',
   },
   tr: {
-    hey: 'Merhaba, ben', from: '', student: 'Bilgisayar Mühendisi', experience: 'Deneyim', projects: 'Proje', certificates: 'Sertifika', allProjects: 'Projeler', certsNav: 'Sertifikalar', aboutNav: 'Hakkımda',
+    hey: 'Merhaba, ben', from: '', experience: 'Deneyim', projects: 'Proje', certificates: 'Sertifika', allProjects: 'Projeler', certsNav: 'Sertifikalar', aboutNav: 'Hakkımda',
     languages: 'Dil', work: 'Seçili çalışmalar', items: 'öğe', web: 'Web Geliştirme', backend: 'Backend',
     mobile: 'Mobil Uygulamalar', about: 'Hakkımda', education: 'Eğitim', back: 'Geri', copy: 'Kopyala', copied: 'Kopyalandı',
-    together: 'Birlikte çalışalım', based: 'Konum:', source: 'Kaynak kod', view: 'Sertifikayı gör', demo: 'Canlı demo', languageList: 'Arapça · Türkçe · İngilizce',
+    together: 'Birlikte çalışalım', based: 'Konum:', source: 'Kaynak kod', view: 'Sertifikayı gör', demo: 'Canlı demo',
   },
   ar: {
-    hey: 'أهلاً، أنا', from: 'من', student: 'مهندس حاسوب', experience: 'الخبرة', projects: 'مشروع', certificates: 'شهادة', allProjects: 'المشاريع', certsNav: 'الشهادات', aboutNav: 'عني',
+    hey: 'أهلاً، أنا', from: 'من', experience: 'الخبرة', projects: 'مشروع', certificates: 'شهادة', allProjects: 'المشاريع', certsNav: 'الشهادات', aboutNav: 'عني',
     languages: 'لغات', work: 'أعمال مختارة', items: 'عنصر', web: 'تطوير الويب', backend: 'الواجهات الخلفية',
     mobile: 'تطبيقات الموبايل', about: 'عني ومهاراتي', education: 'التعليم', back: 'رجوع', copy: 'نسخ', copied: 'تم النسخ',
-    together: 'لنعمل معاً', based: 'أقيم في', source: 'الكود المصدري', view: 'عرض الشهادة', demo: 'عرض حي', languageList: 'العربية · التركية · الإنجليزية',
+    together: 'لنعمل معاً', based: 'أقيم في', source: 'الكود المصدري', view: 'عرض الشهادة', demo: 'عرض حي',
   },
 };
-
-// Shown as a code card at the bottom of the home page.
-const SNIPPET: [string, string][] = [
-  ['role', "'Computer Engineer'"],
-  ['location', "'Istanbul'"],
-  ['university', "'Iskenderun Technical University'"],
-  ['stack', "['Python', 'React', 'Node.js', 'PyTorch', 'TensorFlow']"],
-  ['aiTools', "['Claude Code', 'Codex', 'ChatGPT', 'Gemini', 'Antigravity']"],
-  ['focus', "['Full-Stack', 'AI', 'Computer Vision', 'RAG']"],
-  ['speaks', "['Arabic', 'Turkish', 'English']"],
-];
-
-// From the CV, plus the AI tools used day to day.
-const SKILL_GROUPS: { label: string; list: string[] }[] = [
-  { label: 'AI Tools', list: ['Claude Code', 'Claude Skills', 'Codex', 'ChatGPT', 'Gemini', 'Antigravity', 'AI Agents'] },
-  { label: 'AI / ML', list: ['Deep Learning', 'TensorFlow', 'PyTorch', 'Computer Vision', 'NLP', 'RAG'] },
-];
-const EXPERIENCE: { period: string; org: string; role: Record<Language, string> }[] = [
-  { period: '07/2025 – 09/2025', org: 'AlgoritmaX, Istanbul', role: { en: 'Full-Stack Developer Intern', tr: 'Full-Stack Geliştirici Stajyeri', ar: 'متدرب تطوير متكامل' } },
-  { period: '04/2024 –', org: 'ISTE AI Club', role: { en: 'President & Software Developer', tr: 'Başkan ve Yazılım Geliştirici', ar: 'رئيس النادي ومطور برمجيات' } },
-  { period: '01/2024 –', org: 'ISTE Iraqi Students Association', role: { en: 'Software Developer & Active Member', tr: 'Yazılım Geliştirici ve Aktif Üye', ar: 'مطور برمجيات وعضو فعّال' } },
-];
-const AI_TOOL_COUNT = SKILL_GROUPS.reduce((n, g) => n + g.list.length, 0);
-
-// Scrolls behind the portrait.
-const LIVE_CODE = `import torch
-from rag import Pipeline
-
-const engineer = 'Aymen';
-model = MobileNetV2(classes=15)
-app.get('/api/projects', list)
-for epoch in range(20):
-    loss = train(model, data)
-SELECT * FROM students;
-useEffect(() => build(), []);
-docs = retriever.search(query)
-git commit -m "ship it"
-if (idea) { code(); deploy(); }
-def transcribe(audio):
-    return diarize(audio)
-npm run build
-double ema = iMA(_Symbol, 20);`;
 
 const readPage = () => window.location.hash.replace(/^#\/?/, '') || 'home';
 // Project links still set to the bare GitHub homepage are placeholders.
@@ -111,14 +69,13 @@ export interface SiteProps {
   skills: SkillsData;
   contact: ContactInfo;
   announcements: Announcement[];
-  courses: Course[];
   projects: Project[];
   blogs: BlogPost[];
 }
 
 export const Site: React.FC<SiteProps> = ({
   lang, setLang, profile, cvUrl, academics, certificates, skills, contact, announcements,
-  courses, projects, blogs,
+  projects, blogs,
 }) => {
   const [page, setPage] = useState(readPage);
   const [copied, setCopied] = useState(false);
@@ -141,12 +98,19 @@ export const Site: React.FC<SiteProps> = ({
 
   const firstName = (profile.name || 'Aymen').split(' ')[0];
   const city = (contact.location?.[lang] || '').split(/[,،]/)[0];
-  const activeCourses = courses.filter(course => course.status === 'active');
+  // Empty lines typed in the admin panel are dropped here.
+  const clean = (list?: string[]) => (list || []).map(x => x.trim()).filter(Boolean);
+  const aiTools = clean(skills.aiTools);
+  const aiMl = clean(skills.aiMl);
+  const web = clean(skills.web);
+  const programming = clean(skills.programming);
+  const spoken = clean(skills.spoken);
+  const experience = academics.experience || [];
   const categories = ([['web', c.web], ['backend', c.backend], ['mobile', c.mobile]] as const)
     .map(([id, label]) => ({ id, label, list: projects.filter(p => p.category === id) }))
     .filter(category => category.list.length > 0);
   const category = page === 'projects' ? { id: 'projects', label: c.allProjects, list: projects } : categories.find(x => x.id === page);
-  const paragraphs = profile.bioParagraphs?.[lang] || t.about.biographyParagraphs;
+  const paragraphs = clean(profile.bioParagraphs?.[lang]);
   const socials = [
     { name: 'GitHub', url: contact.github, Icon: Github },
     { name: 'LinkedIn', url: contact.linkedin, Icon: Linkedin },
@@ -175,9 +139,9 @@ export const Site: React.FC<SiteProps> = ({
         <div className="cards">
           {category.list.map(p => (
             <article key={p.id} className="card item">
-              <img src={p.image} alt="" loading="lazy" />
+              {p.image && <img src={p.image} alt="" loading="lazy" />}
               <div className="body">
-                <div className="tags">{p.tags.map(tag => <span key={tag} className="tag">{tag}</span>)}</div>
+                <div className="tags">{clean(p.tags).map(tag => <span key={tag} className="tag">{tag}</span>)}</div>
                 <h3>{p.title[lang]}</h3>
                 <p>{p.description[lang]}</p>
                 <div className="actions">
@@ -198,20 +162,23 @@ export const Site: React.FC<SiteProps> = ({
           <h2>{profile.bioGreeting?.[lang] || t.about.biographyGreeting}</h2>
           {paragraphs.map((text, i) => <p key={i}>{text}</p>)}
         </div>
-        <div className="rule">{c.experience} <i /></div>
+        {experience.length > 0 && <div className="rule">{c.experience} <i /></div>}
         <div className="cards" style={{ marginBottom: 24 }}>
-          {EXPERIENCE.map(x => (
-            <article key={x.org} className="card block job">
-              <span className="tag" dir="ltr">{x.period}</span>
+          {experience.map(x => (
+            <article key={x.id} className="card block job">
+              {x.period && <span className="tag" dir="ltr">{x.period}</span>}
               <h2>{x.role[lang]}</h2>
               <p>{x.org}</p>
             </article>
           ))}
         </div>
-        {[...SKILL_GROUPS, { label: t.about.webTech, list: skills.web }, { label: t.about.programmingLanguages, list: skills.programming }].map(({ label, list }) => (
+        {[
+          { label: 'AI Tools', list: aiTools }, { label: 'AI / ML', list: aiMl },
+          { label: t.about.webTech, list: web }, { label: t.about.programmingLanguages, list: programming },
+        ].filter(group => group.list.length > 0).map(({ label, list }) => (
           <div key={label} className="card block">
             <h2>{label}</h2>
-            <div className="tags" dir="ltr">{list.map(s => <span key={s} className="tag">{s}</span>)}</div>
+            <div className="tags" dir="ltr">{list.map(x => <span key={x} className="tag">{x}</span>)}</div>
           </div>
         ))}
       </>
@@ -236,24 +203,6 @@ export const Site: React.FC<SiteProps> = ({
                 {cert.link && /^https?:\/\//.test(cert.link) && (
                   <div className="actions"><a href={cert.link} target="_blank" rel="noopener noreferrer">{c.view}</a></div>
                 )}
-              </div>
-            </article>
-          ))}
-        </div>
-      </>
-    );
-  } else if (page === 'courses') {
-    content = (
-      <>
-        {heading(t.courses.title)}
-        <div className="cards">
-          {activeCourses.map(course => (
-            <article key={course.id} className="card item">
-              <img src={course.image} alt="" loading="lazy" />
-              <div className="body">
-                <div className="tags"><span className="tag">{course.price}</span><span className="tag">{course.duration}</span></div>
-                <h3>{course.name}</h3>
-                <p>{course.description}</p>
               </div>
             </article>
           ))}
@@ -302,11 +251,10 @@ export const Site: React.FC<SiteProps> = ({
     const [lead, ...rest] = (profile.heroDescription?.[lang] || t.hero.description).split(/(?<=[.!؟])\s+/);
     const folders: Omit<FolderProps, 'tone'>[] = [
       ...categories.map(x => ({
-        title: x.label, count: `${x.list.length} ${c.projects}`, images: x.list.map(p => p.image), onClick: () => go(x.id),
+        title: x.label, count: `${x.list.length} ${c.projects}`, images: x.list.map(p => p.image).filter(Boolean), onClick: () => go(x.id),
       })),
-      { title: c.about, count: `${skills.web.length + skills.programming.length + AI_TOOL_COUNT} ${c.items}`, labels: ['JS', 'Py', 'C#'], onClick: () => go('about') },
+      { title: c.about, count: `${web.length + programming.length + aiTools.length + aiMl.length} ${c.items}`, labels: ['JS', 'Py', 'C#'], onClick: () => go('about') },
       { title: c.education, count: certificates.length ? `${certificates.length} ${c.certificates}` : undefined, images: certificates.flatMap(x => x.image ? [x.image] : []), labels: ['🎓', '📜', '🏅'], onClick: () => go('education') },
-      ...(activeCourses.length ? [{ title: t.courses.title, count: `${activeCourses.length} ${c.items}`, images: activeCourses.map(x => x.image), onClick: () => go('courses') }] : []),
       ...(blogs.length ? [{ title: t.blog.title, count: `${blogs.length} ${c.items}`, labels: ['Aa', '✍️', '</>'], onClick: () => go('blog') }] : []),
     ];
     content = (
@@ -316,14 +264,15 @@ export const Site: React.FC<SiteProps> = ({
         <div className="folders">
           {folders.map((folder, i) => <Folder key={folder.title} tone={i} {...folder} />)}
         </div>
-        <div className="card code" dir="ltr">
-          <div className="code-bar"><i /><i /><i /><span>aymen.ts</span></div>
-          <pre><code>
-            <b>const</b> aymen = {'{'}{'\n'}
-            {SNIPPET.map(([key, value]) => <React.Fragment key={key}>{'  '}{key}: <em>{value}</em>,{'\n'}</React.Fragment>)}
-            {'};'}
-          </code></pre>
-        </div>
+        {profile.codeCard?.trim() && (
+          <div className="card code" dir="ltr">
+            <div className="code-bar"><i /><i /><i /><span>aymen.ts</span></div>
+            <pre><code>
+              {profile.codeCard.split(/(\bconst\b|'[^'\n]*')/).map((part, i) =>
+                part === 'const' ? <b key={i}>{part}</b> : part.startsWith("'") ? <em key={i}>{part}</em> : part)}
+            </code></pre>
+          </div>
+        )}
       </>
     );
   }
@@ -339,12 +288,12 @@ export const Site: React.FC<SiteProps> = ({
         <aside className="card side">
           {logo}
           <div className="photo">
-            <pre className="live-code" aria-hidden="true" dir="ltr"><span>{LIVE_CODE + '\n' + LIVE_CODE}</span><span>{LIVE_CODE + '\n' + LIVE_CODE}</span></pre>
+            {profile.liveCode?.trim() && <pre className="live-code" aria-hidden="true" dir="ltr">{[0, 1].map(i => <span key={i}>{profile.liveCode + '\n' + profile.liveCode}</span>)}</pre>}
             <img className="portrait" src={profile.avatar} alt={profile.name} />
           </div>
           <h2 className="greet">{c.hey}<br /><span className="mark">{firstName}</span></h2>
           <div className="pills">
-            <span className="pill"><i /> {c.student}</span>
+            {profile.role?.[lang] && <span className="pill"><i /> {profile.role[lang]}</span>}
             <Clockface city={city} />
           </div>
           <div className="socials">
@@ -360,7 +309,7 @@ export const Site: React.FC<SiteProps> = ({
             <div className="stats">
               <span className="stat"><b>{projects.length}</b> {c.projects}</span>
               {certificates.length > 0 && <span className="stat"><b>{certificates.length}</b> {c.certificates}</span>}
-              <span className="stat" title={c.languageList}><b>3</b> {c.languages}</span>
+              {spoken.length > 0 && <span className="stat" title={spoken.join(' · ')}><b>{spoken.length}</b> {c.languages}</span>}
             </div>
             <div className="links">
               <button className="link" onClick={() => go('projects')}>{c.allProjects}</button>

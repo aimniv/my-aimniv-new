@@ -1,0 +1,35 @@
+// Brings content saved before the redesign up to the current shape. Anything saved
+// from the current admin panel is returned as it is, so edits always stick.
+import {
+  INITIAL_PROFILE, INITIAL_ACADEMICS, INITIAL_SKILLS, INITIAL_CONTACT,
+  OLD_BIO_PARAGRAPHS, OLD_LOCATION, OLD_CERTIFICATES,
+} from './constants';
+import { SiteContent } from './contentSync';
+
+const OLD_CV_URL = 'https://aimnux.netlify.app/aymen_ibrahim_hmood_cv.pdf';
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+export const upgradeContent = (c: SiteContent): SiteContent => {
+  // Only content from before the redesign has no role on the profile.
+  const legacy = !c.profile?.role;
+  const next: SiteContent = { ...c };
+  if (c.profile) {
+    const { role, liveCode, codeCard } = INITIAL_PROFILE;
+    next.profile = { role, liveCode, codeCard, ...c.profile };
+    if (legacy) {
+      if (!next.profile.cvUrl || next.profile.cvUrl === OLD_CV_URL) next.profile.cvUrl = INITIAL_PROFILE.cvUrl;
+      if (same(next.profile.bioParagraphs, OLD_BIO_PARAGRAPHS)) next.profile.bioParagraphs = INITIAL_PROFILE.bioParagraphs;
+    }
+  }
+  if (c.skills) {
+    const { aiTools, aiMl, spoken } = INITIAL_SKILLS;
+    next.skills = { aiTools, aiMl, spoken, ...c.skills };
+  }
+  if (c.academics) next.academics = { experience: INITIAL_ACADEMICS.experience, ...c.academics };
+  if (c.contact) {
+    next.contact = { ...INITIAL_CONTACT, ...c.contact };
+    if (legacy && same(next.contact.location, OLD_LOCATION)) next.contact.location = INITIAL_CONTACT.location;
+  }
+  if (legacy && c.certificates && same(c.certificates, OLD_CERTIFICATES)) next.certificates = [];
+  return next;
+};
