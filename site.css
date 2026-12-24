@@ -25,14 +25,14 @@ html[lang="ar"] .site { font-family: 'IBM Plex Sans Arabic', 'Jost', sans-serif;
 .main { min-width: 0; display: flex; flex-direction: column; min-height: calc(100vh - 48px); }
 
 /* Sidebar */
-.side { position: sticky; top: 24px; height: calc(100vh - 48px); min-height: 640px; display: flex; flex-direction: column; align-items: center; padding: 26px 20px; text-align: center; }
+.side { position: sticky; top: 24px; height: calc(100vh - 48px); overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 26px 20px; text-align: center; }
 .logo { position: relative; align-self: flex-start; background: var(--soft); padding: 0 4px; font-weight: 600; font-size: 19px; line-height: 1.25; text-transform: uppercase; border: 0; color: var(--ink); }
 .logo::before, .mark::before { content: ''; position: absolute; inset-inline-start: -2px; top: -5px; bottom: -3px; width: 2px; background: var(--brand); }
 .logo::after, .mark::after { content: ''; position: absolute; inset-inline-start: -4px; top: -8px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
-.portrait { width: 242px; height: 324px; border-radius: 999px; background: var(--soft); border: 1px solid rgba(249, 115, 22, .35); object-fit: cover; margin-top: clamp(16px, 6vh, 62px); flex: 0 1 324px; min-height: 180px; }
-.greet { font-size: 45px; font-weight: 600; line-height: 1.28; letter-spacing: -.01em; margin: clamp(16px, 6vh, 56px) 0 14px; }
+.portrait { flex: none; height: clamp(140px, 29vh, 320px); aspect-ratio: 3 / 4; border-radius: 999px; background: var(--soft); border: 1px solid rgba(249, 115, 22, .35); object-fit: cover; object-position: 62% center; margin-top: clamp(12px, 3vh, 48px); }
+.greet { font-size: clamp(32px, 5.4vh, 45px); font-weight: 600; line-height: 1.28; letter-spacing: -.01em; margin: clamp(10px, 2.8vh, 40px) 0 12px; }
 .mark { position: relative; display: inline-block; background: var(--soft); padding: 0 8px; }
-.pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pills { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; font-size: 14px; font-weight: 500; background: var(--surface); }
 .pill i { width: 8px; height: 8px; border-radius: 50%; background: #00bb7f; }
 .pill svg { color: var(--brand); }
@@ -125,7 +125,7 @@ html[lang="ar"] .site { font-family: 'IBM Plex Sans Arabic', 'Jost', sans-serif;
 @media (max-width: 1023px) {
   .shell { grid-template-columns: minmax(0, 1fr); padding: 16px; gap: 16px; }
   .side { position: static; height: auto; min-height: 0; }
-  .portrait { width: 175px; height: 255px; flex: none; margin-top: 24px; }
+  .portrait { height: 255px; margin-top: 24px; }
   .greet { font-size: 40px; margin-top: 24px; }
   .socials { margin-top: 0; }
   .top { padding: 14px 18px; }
@@ -148,3 +148,20 @@ html[lang="ar"] .site { font-family: 'IBM Plex Sans Arabic', 'Jost', sans-serif;
   .folder .front b { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .site * { transition: none !important; } }
+
+/* Light mode */
+.site.light { --soft: #ffedd5; --bg: #f8f8f8; --surface: #fff; --ink: #27272a; --navy: #09090b; --muted: #67676f; --line: rgba(0, 0, 0, .1); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 0V80M0 40H80' stroke='%2327272A' stroke-opacity='0.045'/%3E%3Cpath d='M40 35V45M35 40H45' stroke='%2327272A' stroke-opacity='0.16'/%3E%3C/svg%3E"); }
+.theme { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--ink); display: grid; place-items: center; padding: 0; }
+.theme:hover { color: var(--brand); border-color: var(--brand); }
+
+/* Code card */
+.code { margin-top: 56px; overflow: hidden; background: #0f0f12; color: #e4e4e7; text-align: left; }
+.code-bar { display: flex; align-items: center; gap: 6px; padding: 10px 16px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+.code-bar i { width: 10px; height: 10px; border-radius: 50%; background: #3f3f46; }
+.code-bar i:first-child { background: #ea580c; }
+.code-bar span { margin-left: 8px; font-size: 12px; color: #a1a1aa; }
+.code pre { padding: 18px 20px; overflow-x: auto; font-size: 13px; line-height: 1.8; }
+.code pre, .code-bar span { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+.code pre code { font-family: inherit; }
+.code b { color: #f97316; font-weight: 400; }
+.code em { color: #fdba74; font-style: normal; }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Clock, Github, Instagram, Linkedin, Mail, Twitter } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock, Github, Instagram, Linkedin, Mail, Moon, Sun, Twitter } from 'lucide-react';
 import {
   Language, Announcement, Course, Project, BlogPost, SiteProfile, AcademicsInfo,
   CertificateItem, SkillsData, ContactInfo,
@@ -15,7 +15,7 @@ const COPY = {
     together: "Let's work together", based: 'Based in', source: 'Source code', demo: 'Live demo', languageList: 'Arabic · Turkish · English',
   },
   tr: {
-    hey: 'Merhaba, ben', from: '·', student: 'Bilgisayar Mühendisliği', projects: 'Proje', certificates: 'Sertifika',
+    hey: 'Merhaba, ben', from: '', student: 'Bilgisayar Mühendisliği', projects: 'Proje', certificates: 'Sertifika',
     languages: 'Dil', work: 'Seçili çalışmalar', items: 'öğe', web: 'Web Geliştirme', backend: 'Backend',
     mobile: 'Mobil Uygulamalar', about: 'Hakkımda', education: 'Eğitim', back: 'Geri', copy: 'Kopyala', copied: 'Kopyalandı',
     together: 'Birlikte çalışalım', based: 'Konum:', source: 'Kaynak kod', demo: 'Canlı demo', languageList: 'Arapça · Türkçe · İngilizce',
@@ -27,6 +27,15 @@ const COPY = {
     together: 'لنعمل معاً', based: 'أقيم في', source: 'الكود المصدري', demo: 'عرض حي', languageList: 'العربية · التركية · الإنجليزية',
   },
 };
+
+// Shown as a code card at the bottom of the home page.
+const SNIPPET: [string, string][] = [
+  ['role', "'Computer Engineering Student'"],
+  ['university', "'Iskenderun Technical University'"],
+  ['stack', "['Python', 'React', 'Node.js', 'PyTorch', 'TensorFlow']"],
+  ['focus', "['Full-Stack', 'AI', 'Computer Vision', 'RAG']"],
+  ['speaks', "['Arabic', 'Turkish', 'English']"],
+];
 
 const readPage = () => window.location.hash.replace(/^#\/?/, '') || 'home';
 // Project links still set to the bare GitHub homepage are placeholders.
@@ -82,6 +91,11 @@ export const Site: React.FC<SiteProps> = ({
 }) => {
   const [page, setPage] = useState(readPage);
   const [copied, setCopied] = useState(false);
+  const [light, setLight] = useState(() => localStorage.getItem('site_theme') === 'light');
+  const toggleTheme = () => {
+    localStorage.setItem('site_theme', light ? 'dark' : 'light');
+    setLight(!light);
+  };
   const t = translations[lang];
   const c = COPY[lang];
 
@@ -258,6 +272,14 @@ export const Site: React.FC<SiteProps> = ({
         <div className="folders">
           {folders.map((folder, i) => <Folder key={folder.title} tone={i} {...folder} />)}
         </div>
+        <div className="card code" dir="ltr">
+          <div className="code-bar"><i /><i /><i /><span>aymen.ts</span></div>
+          <pre><code>
+            <b>const</b> aymen = {'{'}{'\n'}
+            {SNIPPET.map(([key, value]) => <React.Fragment key={key}>{'  '}{key}: <em>{value}</em>,{'\n'}</React.Fragment>)}
+            {'};'}
+          </code></pre>
+        </div>
       </>
     );
   }
@@ -265,7 +287,7 @@ export const Site: React.FC<SiteProps> = ({
   const logo = <button className="logo" onClick={home}>AIMNIV</button>;
 
   return (
-    <div className="site" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+    <div className={light ? 'site light' : 'site'} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       {announcements.length > 0 && (
         <div className="ticker">{announcements.map(a => <span key={a.id}>{a.title}: {a.content}</span>)}</div>
       )}
@@ -273,7 +295,7 @@ export const Site: React.FC<SiteProps> = ({
         <aside className="card side">
           {logo}
           <img className="portrait" src={profile.avatar} alt={profile.name} />
-          <h2 className="greet">{c.hey}<br /><span className="mark">{firstName}</span><br />{c.from} {city}</h2>
+          <h2 className="greet">{c.hey}<br /><span className="mark">{firstName}</span><br />{lang === 'tr' ? `${city}'dan` : `${c.from} ${city}`}</h2>
           <div className="pills">
             <span className="pill"><i /> {c.student}</span>
             <Clockface city={city} />
@@ -294,9 +316,10 @@ export const Site: React.FC<SiteProps> = ({
               <span className="stat" title={c.languageList}><b>3</b> {c.languages}</span>
             </div>
             <div className="links">
-              <button className="link" onClick={() => go('posts')}>{t.nav.posts}</button>
-              <button className="link" onClick={() => go('game')}>{t.nav.game}</button>
               <button className="link" onClick={() => go('contact')}>{t.nav.contact}</button>
+              <button className="theme" onClick={toggleTheme} aria-label={light ? 'Dark mode' : 'Light mode'}>
+                {light ? <Moon size={16} /> : <Sun size={16} />}
+              </button>
               <span className="lang" dir="ltr">
                 {(['en', 'tr', 'ar'] as Language[]).map(l => (
                   <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l}</button>
