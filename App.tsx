@@ -28,7 +28,7 @@ const isAdminPath = () => window.location.pathname.replace(/\/+$/, '') === '/adm
 
 // --- MAIN APP COMPONENT ---
 const App: React.FC = () => {
-  const [lang, setLang] = useState<Language>('tr');
+  const [lang, setLang] = useState<Language>('en');
   const [currentView, setCurrentView] = useState<'portfolio' | 'admin'>(() => isAdminPath() ? 'admin' : 'portfolio');
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
