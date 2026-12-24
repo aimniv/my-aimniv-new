@@ -12,19 +12,19 @@ const COPY = {
     hey: "Hey, I'm", from: 'from', student: 'Computer Engineer', experience: 'Experience', projects: 'Projects', certificates: 'Certificates',
     languages: 'Languages', work: 'Selected work', items: 'items', web: 'Web Development', backend: 'Backend',
     mobile: 'Mobile Apps', about: 'About & Skills', education: 'Education', back: 'Back', copy: 'Copy', copied: 'Copied',
-    together: "Let's work together", based: 'Based in', source: 'Source code', demo: 'Live demo', languageList: 'Arabic · Turkish · English',
+    together: "Let's work together", based: 'Based in', source: 'Source code', view: 'View certificate', demo: 'Live demo', languageList: 'Arabic · Turkish · English',
   },
   tr: {
     hey: 'Merhaba, ben', from: '', student: 'Bilgisayar Mühendisi', experience: 'Deneyim', projects: 'Proje', certificates: 'Sertifika',
     languages: 'Dil', work: 'Seçili çalışmalar', items: 'öğe', web: 'Web Geliştirme', backend: 'Backend',
     mobile: 'Mobil Uygulamalar', about: 'Hakkımda', education: 'Eğitim', back: 'Geri', copy: 'Kopyala', copied: 'Kopyalandı',
-    together: 'Birlikte çalışalım', based: 'Konum:', source: 'Kaynak kod', demo: 'Canlı demo', languageList: 'Arapça · Türkçe · İngilizce',
+    together: 'Birlikte çalışalım', based: 'Konum:', source: 'Kaynak kod', view: 'Sertifikayı gör', demo: 'Canlı demo', languageList: 'Arapça · Türkçe · İngilizce',
   },
   ar: {
     hey: 'أهلاً، أنا', from: 'من', student: 'مهندس حاسوب', experience: 'الخبرة', projects: 'مشروع', certificates: 'شهادة',
     languages: 'لغات', work: 'أعمال مختارة', items: 'عنصر', web: 'تطوير الويب', backend: 'الواجهات الخلفية',
     mobile: 'تطبيقات الموبايل', about: 'عني ومهاراتي', education: 'التعليم', back: 'رجوع', copy: 'نسخ', copied: 'تم النسخ',
-    together: 'لنعمل معاً', based: 'أقيم في', source: 'الكود المصدري', demo: 'عرض حي', languageList: 'العربية · التركية · الإنجليزية',
+    together: 'لنعمل معاً', based: 'أقيم في', source: 'الكود المصدري', view: 'عرض الشهادة', demo: 'عرض حي', languageList: 'العربية · التركية · الإنجليزية',
   },
 };
 
@@ -208,9 +208,15 @@ export const Site: React.FC<SiteProps> = ({
         </div>
         <div className="cards">
           {certificates.map(cert => (
-            <article key={cert.id} className="card block">
-              <h2>{cert.title?.[lang]}</h2>
-              <p>{cert.description?.[lang]}</p>
+            <article key={cert.id} className="card item">
+              {cert.image && <img src={cert.image} alt={cert.title?.[lang]} loading="lazy" />}
+              <div className="body">
+                <h3>{cert.title?.[lang]}</h3>
+                <p>{cert.description?.[lang]}</p>
+                {cert.link && /^https?:\/\//.test(cert.link) && (
+                  <div className="actions"><a href={cert.link} target="_blank" rel="noopener noreferrer">{c.view}</a></div>
+                )}
+              </div>
             </article>
           ))}
         </div>
@@ -279,7 +285,7 @@ export const Site: React.FC<SiteProps> = ({
         title: x.label, count: `${x.list.length} ${c.projects}`, images: x.list.map(p => p.image), onClick: () => go(x.id),
       })),
       { title: c.about, count: `${skills.web.length + skills.programming.length + AI_TOOL_COUNT} ${c.items}`, labels: ['JS', 'Py', 'C#'], onClick: () => go('about') },
-      { title: c.education, count: `${certificates.length} ${c.certificates}`, labels: ['🎓', '📜', '🏅'], onClick: () => go('education') },
+      { title: c.education, count: certificates.length ? `${certificates.length} ${c.certificates}` : undefined, images: certificates.flatMap(x => x.image ? [x.image] : []), labels: ['🎓', '📜', '🏅'], onClick: () => go('education') },
       ...(activeCourses.length ? [{ title: t.courses.title, count: `${activeCourses.length} ${c.items}`, images: activeCourses.map(x => x.image), onClick: () => go('courses') }] : []),
       ...(blogs.length ? [{ title: t.blog.title, count: `${blogs.length} ${c.items}`, labels: ['Aa', '✍️', '</>'], onClick: () => go('blog') }] : []),
     ];
@@ -330,7 +336,7 @@ export const Site: React.FC<SiteProps> = ({
           <header className="card top">
             <div className="stats">
               <span className="stat"><b>{projects.length}</b> {c.projects}</span>
-              <span className="stat"><b>{certificates.length}</b> {c.certificates}</span>
+              {certificates.length > 0 && <span className="stat"><b>{certificates.length}</b> {c.certificates}</span>}
               <span className="stat" title={c.languageList}><b>3</b> {c.languages}</span>
             </div>
             <div className="links">

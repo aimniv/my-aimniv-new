@@ -753,6 +753,42 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           className="w-full bg-black/30 border border-white/10 rounded-lg p-2.5 text-xs text-zinc-300 outline-none focus:border-orange-500"
                         />
                       </div>
+                      <div>
+                        <label className="text-[10px] font-black uppercase text-zinc-500 block mb-1">Başlık (AR)</label>
+                        <input
+                          dir="rtl"
+                          value={cert.title?.ar || ''}
+                          onChange={e => setCertificates(certificates.map(c => c.id === cert.id ? { ...c, title: { ...c.title, ar: e.target.value } } : c))}
+                          className="w-full bg-black/30 border border-white/10 rounded-lg p-2.5 text-xs text-zinc-300 outline-none focus:border-orange-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-black uppercase text-zinc-500 block mb-1">Açıklama (AR)</label>
+                        <input
+                          dir="rtl"
+                          value={cert.description?.ar || ''}
+                          onChange={e => setCertificates(certificates.map(c => c.id === cert.id ? { ...c, description: { ...c.description, ar: e.target.value } } : c))}
+                          className="w-full bg-black/30 border border-white/10 rounded-lg p-2.5 text-xs text-zinc-300 outline-none focus:border-orange-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-black uppercase text-zinc-500 block mb-1">Sertifika Bağlantısı (URL)</label>
+                        <input
+                          value={cert.link || ''}
+                          placeholder="https://..."
+                          onChange={e => setCertificates(certificates.map(c => c.id === cert.id ? { ...c, link: e.target.value } : c))}
+                          className="w-full bg-black/30 border border-white/10 rounded-lg p-2.5 text-xs text-zinc-300 outline-none focus:border-orange-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-black uppercase text-zinc-500 block mb-1">Sertifika Görseli</label>
+                        <input
+                          type="file" accept="image/*"
+                          onChange={e => handleFileUpload(e, url => setCertificates(list => list.map(c => c.id === cert.id ? { ...c, image: url } : c)))}
+                          className="w-full text-xs text-zinc-400"
+                        />
+                        {cert.image && <img src={cert.image} alt="" className="mt-2 h-20 rounded-lg" />}
+                      </div>
                     </div>
                   </div>
                 ))}

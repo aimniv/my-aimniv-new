@@ -132,6 +132,8 @@ export interface CertificateItem {
   title: Record<Language, string>;
   description: Record<Language, string>;
   iconName?: string;
+  image?: string;
+  link?: string;
 }
 
 export interface SiteProfile {

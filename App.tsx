@@ -7,7 +7,7 @@ import {
 import { translations } from './translations';
 import { 
   PROJECTS, SKILLS, BLOG_POSTS, CERTIFICATES, COURSES,
-  INITIAL_PROFILE, INITIAL_ACADEMICS, INITIAL_CERTIFICATES, INITIAL_SKILLS, INITIAL_CONTACT, OLD_BIO_PARAGRAPHS, OLD_LOCATION
+  INITIAL_PROFILE, INITIAL_ACADEMICS, INITIAL_CERTIFICATES, INITIAL_SKILLS, INITIAL_CONTACT, OLD_BIO_PARAGRAPHS, OLD_LOCATION, OLD_CERTIFICATES
 } from './constants';
 import { fetchServerContent, saveServerContent, SiteContent } from './contentSync';
 import { INITIAL_POSTS } from './mockPosts';
@@ -154,6 +154,7 @@ const App: React.FC = () => {
     const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
     setContact(c => same(c.location, OLD_LOCATION) ? { ...c, location: INITIAL_CONTACT.location } : c);
     setProfile(p => same(p.bioParagraphs, OLD_BIO_PARAGRAPHS) ? { ...p, bioParagraphs: INITIAL_PROFILE.bioParagraphs } : p);
+    setCertificates(list => same(list, OLD_CERTIFICATES) ? [] : list);
   }, [contentVersion, contentReady]);
 
   // Keep the URL in sync with the view: /admin <-> admin panel.

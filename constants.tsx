@@ -319,20 +319,7 @@ export const SKILLS: SkillsData = {
 
 export const INITIAL_SKILLS: SkillsData = SKILLS;
 
-export const INITIAL_CERTIFICATES: CertificateItem[] = [
-  {
-    id: 1,
-    title: { tr: "Web Geliştirme Bootcamp", en: "Web Development Bootcamp", ar: "بوتكامب تطوير الويب" },
-    description: { tr: "Modern web geliştirme teknolojileri üzerine kapsamlı bir bootcamp programı.", en: "A comprehensive bootcamp program on modern web development technologies.", ar: "برنامج بوتكامب شامل حول تقنيات تطوير الويب الحديثة." },
-    iconName: "Code"
-  },
-  {
-    id: 2,
-    title: { tr: "Node.js & Backend", en: "Node.js & Backend", ar: "Node.js والخلفية البرمجية" },
-    description: { tr: "Node.js, Express ve MongoDB kullanarak backend geliştirme eğitimi.", en: "Backend development training using Node.js, Express, and MongoDB.", ar: "تدريب على تطوير الخلفية البرمجية باستخدام Node.js و Express و MongoDB." },
-    iconName: "Layers"
-  }
-];
+export const INITIAL_CERTIFICATES: CertificateItem[] = [];
 
 export const CERTIFICATES = INITIAL_CERTIFICATES;
 
@@ -469,3 +456,18 @@ export const OLD_LOCATION = {
     en: "Iskenderun, Hatay",
     ar: "اسكندرون، هاتاي"
   };
+
+export const OLD_CERTIFICATES = [
+  {
+    id: 1,
+    title: { tr: "Web Geliştirme Bootcamp", en: "Web Development Bootcamp", ar: "بوتكامب تطوير الويب" },
+    description: { tr: "Modern web geliştirme teknolojileri üzerine kapsamlı bir bootcamp programı.", en: "A comprehensive bootcamp program on modern web development technologies.", ar: "برنامج بوتكامب شامل حول تقنيات تطوير الويب الحديثة." },
+    iconName: "Code"
+  },
+  {
+    id: 2,
+    title: { tr: "Node.js & Backend", en: "Node.js & Backend", ar: "Node.js والخلفية البرمجية" },
+    description: { tr: "Node.js, Express ve MongoDB kullanarak backend geliştirme eğitimi.", en: "Backend development training using Node.js, Express, and MongoDB.", ar: "تدريب على تطوير الخلفية البرمجية باستخدام Node.js و Express و MongoDB." },
+    iconName: "Layers"
+  }
+];
