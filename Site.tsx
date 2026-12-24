@@ -28,6 +28,32 @@ const COPY = {
   },
 };
 
+// Taken from the CV.
+const STACK = ['Python', 'C#', 'Java', 'C++', 'JavaScript', 'React', 'Node.js', 'Flask', 'Firebase', 'SQL', 'TensorFlow', 'PyTorch', 'RAG', 'MQL5'];
+const ENGINEER = {
+  en: { role: 'Computer Engineer in the making', headline: 'I engineer full-stack systems and AI: from a Student Information System built from scratch to RAG platforms and computer vision models.', key: 'Key projects' },
+  tr: { role: 'Bilgisayar Mühendisliği Öğrencisi', headline: 'Full-stack sistemler ve yapay zekâ geliştiriyorum: sıfırdan kurduğum Öğrenci Bilgi Sisteminden RAG platformlarına ve bilgisayarlı görü modellerine.', key: 'Öne çıkan projeler' },
+  ar: { role: 'طالب هندسة حاسوب', headline: 'أبني أنظمة متكاملة وحلول ذكاء اصطناعي: من نظام معلومات طلاب من الصفر إلى منصات RAG ونماذج الرؤية الحاسوبية.', key: 'أبرز المشاريع' },
+};
+const KEY_PROJECTS: { name: string; stack: string[]; text: Record<Language, string> }[] = [
+  { name: 'EchoScript AI', stack: ['Python', 'RAG', 'NLP', 'Speech-to-Text'], text: {
+    en: 'RAG-based platform that analyzes meetings and interviews, with transcription, speaker diarization and sentiment analysis.',
+    tr: 'Toplantı ve görüşmeleri analiz eden RAG tabanlı platform: konuşmayı yazıya dökme, konuşmacı ayrımı ve duygu analizi.',
+    ar: 'منصة تعتمد على RAG لتحليل الاجتماعات والمقابلات، مع تحويل الكلام إلى نص وتمييز المتحدثين وتحليل المشاعر.' } },
+  { name: 'Tunisian Banknotes', stack: ['Python', 'MobileNetV2', 'Google Colab'], text: {
+    en: 'Deep learning model that classifies the 15-class Tunisian Banknotes dataset.',
+    tr: '15 sınıflı Tunus Banknotları veri setini sınıflandıran derin öğrenme modeli.',
+    ar: 'نموذج تعلم عميق يصنف مجموعة بيانات العملة التونسية ذات 15 فئة.' } },
+  { name: 'GlobalISTE', stack: ['React', 'Node.js', 'Express', 'Firebase'], text: {
+    en: 'Full-stack specifications and web prototypes for an academic journal management platform.',
+    tr: 'Akademik dergi yönetim platformu için full-stack proje tanımları ve web prototipleri.',
+    ar: 'مواصفات متكاملة ونماذج ويب أولية لمنصة إدارة مجلة أكاديمية.' } },
+  { name: 'MQL5 Expert Advisors', stack: ['MQL5', 'MetaTrader 5'], text: {
+    en: 'Automated XAUUSD and EURUSD scalping advisors using EMA, RSI and ATR filters.',
+    tr: 'EMA, RSI ve ATR filtreleri kullanan otomatik XAUUSD ve EURUSD scalping robotları.',
+    ar: 'مستشارون آليون للتداول السريع على XAUUSD و EURUSD بمرشحات EMA و RSI و ATR.' } },
+];
+
 const readPage = () => window.location.hash.replace(/^#\/?/, '') || 'home';
 // Project links still set to the bare GitHub homepage are placeholders.
 const isRealLink = (url?: string) => !!url && url.replace(/\/+$/, '') !== 'https://github.com';
@@ -45,17 +71,13 @@ const Clockface: React.FC<{ city: string }> = ({ city }) => {
   );
 };
 
-interface FolderProps { tone: number; title: string; count?: string; images?: string[]; labels?: string[]; onClick: () => void; }
+interface ModuleProps { file: string; title: string; count: string; onClick: () => void; }
 
-const Folder: React.FC<FolderProps> = ({ tone, title, count, images = [], labels = [], onClick }) => (
-  <button className={`folder t${tone % 5}`} onClick={onClick}>
-    <span className="back" />
-    <span className="peek" aria-hidden="true">
-      {images.length > 0
-        ? images.slice(0, 3).map((src, i) => <img key={i} className="thumb" src={src} alt="" loading="lazy" />)
-        : labels.slice(0, 3).map((label, i) => <span key={i} className="thumb">{label}</span>)}
-    </span>
-    <span className="front"><b>{title}</b>{count && <small>{count}</small>}</span>
+const Module: React.FC<ModuleProps> = ({ file, title, count, onClick }) => (
+  <button className="card module" onClick={onClick}>
+    <span className="bar" dir="ltr"><i /><i /><i /><code>{file}</code></span>
+    <span className="info"><b>{title}</b><small>{count}</small></span>
+    <ArrowRight size={18} className="arrow" />
   </button>
 );
 
@@ -84,6 +106,7 @@ export const Site: React.FC<SiteProps> = ({
   const [copied, setCopied] = useState(false);
   const t = translations[lang];
   const c = COPY[lang];
+  const e = ENGINEER[lang];
 
   useEffect(() => {
     const onHash = () => { setPage(readPage()); window.scrollTo(0, 0); };
@@ -242,27 +265,40 @@ export const Site: React.FC<SiteProps> = ({
     content = <div className="dark-panel">{renderGame(home)}</div>;
   } else {
     const [lead, ...rest] = (profile.heroDescription?.[lang] || t.hero.description).split(/(?<=[.!؟])\s+/);
-    const folders: Omit<FolderProps, 'tone'>[] = [
+    const modules: ModuleProps[] = [
       ...categories.map(x => ({
-        title: x.label, count: `${x.list.length} ${c.projects}`, images: x.list.map(p => p.image), onClick: () => go(x.id),
+        file: `${x.id}/`, title: x.label, count: `${x.list.length} ${c.projects}`, onClick: () => go(x.id),
       })),
-      { title: c.about, count: `${skills.web.length + skills.programming.length} ${c.items}`, labels: ['JS', 'Py', 'C#'], onClick: () => go('about') },
-      { title: c.education, count: `${certificates.length} ${c.certificates}`, labels: ['🎓', '📜', '🏅'], onClick: () => go('education') },
-      ...(activeCourses.length ? [{ title: t.courses.title, count: `${activeCourses.length} ${c.items}`, images: activeCourses.map(x => x.image), onClick: () => go('courses') }] : []),
-      ...(blogs.length ? [{ title: t.blog.title, count: `${blogs.length} ${c.items}`, labels: ['Aa', '✍️', '</>'], onClick: () => go('blog') }] : []),
+      { title: c.about, count: `${skills.web.length + skills.programming.length} ${c.items}`, file: 'about.md', onClick: () => go('about') },
+      { title: c.education, count: `${certificates.length} ${c.certificates}`, file: 'education.json', onClick: () => go('education') },
+      ...(activeCourses.length ? [{ title: t.courses.title, count: `${activeCourses.length} ${c.items}`, file: 'courses/', onClick: () => go('courses') }] : []),
+      ...(blogs.length ? [{ title: t.blog.title, count: `${blogs.length} ${c.items}`, file: 'blog/', onClick: () => go('blog') }] : []),
     ];
     content = (
       <>
-        <p className="intro">{lead} <span>{rest.join(' ') || `${academics.uni?.[lang] || t.academics.uni}.`}</span></p>
-        <div className="rule">{c.work} <i /> {projects.length} {c.projects}</div>
-        <div className="folders">
-          {folders.map((folder, i) => <Folder key={folder.title} tone={i} {...folder} />)}
+        <h1 className="headline">{e.headline}</h1>
+        <p className="intro">{[lead, ...rest].join(' ')}</p>
+        <ul className="stack" dir="ltr">{STACK.map(x => <li key={x}>{x}</li>)}</ul>
+        <div className="rule"><span>// {e.key}</span><i /></div>
+        <div className="key">
+          {KEY_PROJECTS.map((p, i) => (
+            <article key={p.name} className="card project">
+              <code>{String(i + 1).padStart(2, '0')}</code>
+              <h3 dir="ltr">{p.name}</h3>
+              <p>{p.text[lang]}</p>
+              <div className="tags" dir="ltr">{p.stack.map(x => <span key={x} className="tag">{x}</span>)}</div>
+            </article>
+          ))}
+        </div>
+        <div className="rule"><span>// {c.work}</span><i /> {projects.length} {c.projects}</div>
+        <div className="modules">
+          {modules.map(m => <Module key={m.file} {...m} />)}
         </div>
       </>
     );
   }
 
-  const logo = <button className="logo" onClick={home}>AIMNIV</button>;
+  const logo = <button className="logo" onClick={home} dir="ltr"><em>&lt;</em>aimniv<em>/&gt;</em></button>;
 
   return (
     <div className="site" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -272,10 +308,11 @@ export const Site: React.FC<SiteProps> = ({
       <div className="shell">
         <aside className="card side">
           {logo}
-          <img className="portrait" src={profile.avatar} alt={profile.name} />
-          <h2 className="greet">{c.hey}<br /><span className="mark">{firstName}</span><br />{c.from} {city}</h2>
+          <div className="portrait"><img src={profile.avatar} alt={profile.name} /></div>
+          <h2 className="greet">{c.hey} <span className="mark">{firstName}</span></h2>
+          <p className="role">{e.role}</p>
           <div className="pills">
-            <span className="pill"><i /> {c.student}</span>
+            <span className="pill"><i /> ISTE</span>
             <Clockface city={city} />
           </div>
           <div className="socials">
