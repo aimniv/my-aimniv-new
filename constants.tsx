@@ -341,7 +341,7 @@ export const INITIAL_PROFILE: SiteProfile = {
   avatar: "https://i.imageupload.app/0efdab01b10f156789ab.jpeg",
   title: "Bilgisayar Mühendisi",
   signature: "Aymen Ibrahim",
-  cvUrl: "https://aimnux.netlify.app/aymen_ibrahim_hmood_cv.pdf",
+  cvUrl: "/Aymen_Ibrahim_Hammood_CV.pdf",
   heroGreeting: {
     tr: "Merhaba, ben Aymen!",
     en: "Hi, I'm Aymen!",

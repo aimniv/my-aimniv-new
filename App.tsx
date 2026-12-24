@@ -22,6 +22,9 @@ import {
   Zap, Lightbulb, RefreshCw, MessageSquare, Pin, User, Award, Eye, ExternalLink, Image as ImageIcon
 } from 'lucide-react';
 
+// Saved content may still point at the previous CV host.
+const OLD_CV_URL = 'https://aimnux.netlify.app/aymen_ibrahim_hmood_cv.pdf';
+
 const REVEAL_SELECTOR = '.reveal-on-scroll, .stagger-child';
 
 // Fades elements in as they scroll into view. Elements added later (content loaded from the
@@ -1143,7 +1146,7 @@ const App: React.FC = () => {
                       <div className="flex items-center gap-2 text-zinc-500 font-bold uppercase text-xs">
                         <RefreshCw size={14} className="text-orange-600" /> {academics.year?.[lang] || t.academics.year}
                       </div>
-                      <a href={profile.cvUrl || "https://aimnux.netlify.app/aymen_ibrahim_hmood_cv.pdf"} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-orange-600 font-black uppercase text-xs hover:scale-105 transition-all">
+                      <a href={!profile.cvUrl || profile.cvUrl === OLD_CV_URL ? INITIAL_PROFILE.cvUrl : profile.cvUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-orange-600 font-black uppercase text-xs hover:scale-105 transition-all">
                         <ArrowUpRight size={14} /> {t.about.cvDownload}
                       </a>
                     </div>
