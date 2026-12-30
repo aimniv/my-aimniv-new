@@ -225,7 +225,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = props => {
   const clearAll = async () => {
     if (!await ask('Sitedeki BÜTÜN içerik (yazılar, fotoğraflar, listeler) silinsin mi? Kaydetmeden kalıcı olmaz.')) return;
     setProfile({
-      name: '', title: '', signature: '', avatar: '', cvUrl: '', logo: '', liveCode: '', codeCard: '',
+      name: '', title: '', signature: '', avatar: '', cvUrl: '', logo: '', liveCode: '', codeCard: '', liveProjectsAdded: true,
       role: emptyText(), heroGreeting: emptyText(), heroDescription: emptyText(), bioGreeting: emptyText(),
       bioParagraphs: { tr: [], en: [], ar: [] },
     });

@@ -2,7 +2,7 @@
 // from the current admin panel is returned as it is, so edits always stick.
 import {
   INITIAL_PROFILE, INITIAL_ACADEMICS, INITIAL_SKILLS, INITIAL_CONTACT,
-  OLD_BIO_PARAGRAPHS, OLD_LOCATION, OLD_CERTIFICATES,
+  OLD_BIO_PARAGRAPHS, OLD_LOCATION, OLD_CERTIFICATES, LIVE_PROJECTS,
 } from './constants';
 import { SiteContent } from './contentSync';
 
@@ -20,6 +20,12 @@ export const upgradeContent = (c: SiteContent): SiteContent => {
       if (!next.profile.cvUrl || next.profile.cvUrl === OLD_CV_URL) next.profile.cvUrl = INITIAL_PROFILE.cvUrl;
       if (same(next.profile.bioParagraphs, OLD_BIO_PARAGRAPHS)) next.profile.bioParagraphs = INITIAL_PROFILE.bioParagraphs;
     }
+  }
+  // Add the live sites once. The flag is saved with the profile, so deleting one later sticks.
+  if (next.profile && !next.profile.liveProjectsAdded && c.projects) {
+    const missing = LIVE_PROJECTS.filter(p => !c.projects!.some(x => x.id === p.id || x.demo === p.demo));
+    next.projects = [...missing, ...c.projects];
+    next.profile = { ...next.profile, liveProjectsAdded: true };
   }
   if (c.skills) {
     const { aiTools, aiMl, spoken } = INITIAL_SKILLS;

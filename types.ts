@@ -148,6 +148,7 @@ export interface SiteProfile {
   codeCard?: string;
   liveCode?: string;
   logo?: string;
+  liveProjectsAdded?: boolean;
   name: string;
   avatar: string;
   title: string;

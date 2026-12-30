@@ -2,7 +2,42 @@
 import { Project, BlogPost, Course, SiteProfile, AcademicsInfo, CertificateItem, SkillsData, ContactInfo } from './types';
 import { Code, Layers } from 'lucide-react';
 
+// The owner's live sites. Also merged once into content saved before they were added.
+export const LIVE_PROJECTS: Project[] = [
+  {
+    id: 101,
+    category: 'web',
+    title: { tr: "İROD İskenderun — Dernek Web Sitesi", en: "IROD Iskenderun — Association Website", ar: "موقع رابطة الطلاب العراقيين في إسكندرون" },
+    description: { tr: "Iraklı Öğrenciler Derneği İskenderun için web sitesi ve yönetim paneli.", en: "Website and admin panel for the Iraqi Students' Association in Iskenderun.", ar: "موقع إلكتروني ولوحة إدارة لرابطة الطلاب العراقيين في إسكندرون." },
+    tags: ["React", "TypeScript", "Express", "Tailwind CSS"],
+    github: "https://github.com/aimniv/irod-iste-new",
+    demo: "https://www.irod-iste.com.tr/",
+    image: "/projects/irod-iste.jpg"
+  },
+  {
+    id: 102,
+    category: 'web',
+    title: { tr: "Mısır Öğrenci Birliği — İskenderun", en: "Egyptian Students' Union — Iskenderun", ar: "اتحاد الطلاب المصريين بإسكندرون" },
+    description: { tr: "İskenderun'daki Mısırlı Öğrenci Birliği için çok dilli tanıtım sitesi, öğrenci portalı ve yönetim sistemi.", en: "Multilingual website, student portal and administration system for the Egyptian Students' Union in Iskenderun.", ar: "موقع متعدد اللغات وبوابة طلابية ونظام إدارة لاتحاد الطلاب المصريين بإسكندرون." },
+    tags: ["React", "TypeScript", "Tailwind CSS", "Upstash Redis"],
+    github: "https://github.com/aimniv/Egyptian-Students-Union---Iskenderun",
+    demo: "https://mob-iskenderun.vercel.app/",
+    image: "/projects/mob-iskenderun.jpg"
+  },
+  {
+    id: 103,
+    category: 'web',
+    title: { tr: "İSTE Yapay Zeka Topluluğu", en: "İSTE Artificial Intelligence Community", ar: "مجتمع الذكاء الاصطناعي في جامعة إسكندرون التقنية" },
+    description: { tr: "İskenderun Teknik Üniversitesi Yapay Zeka Topluluğu için Türkçe / İngilizce web sitesi ve yönetim paneli.", en: "Turkish / English website and admin panel for the AI Community of İskenderun Technical University.", ar: "موقع بالتركية والإنجليزية ولوحة إدارة لمجتمع الذكاء الاصطناعي في جامعة إسكندرون التقنية." },
+    tags: ["React", "TypeScript", "Express", "PostgreSQL", "Tailwind CSS"],
+    github: "https://github.com/aimniv/iste-yz",
+    demo: "https://iste-yz.vercel.app/tr",
+    image: "/projects/iste-yz.jpg"
+  },
+];
+
 export const PROJECTS: Project[] = [
+  ...LIVE_PROJECTS,
   {
     id: 1,
     category: 'backend',
