@@ -148,6 +148,7 @@ export interface SiteProfile {
   codeCard?: string;
   liveCode?: string;
   logo?: string;
+  articlesAdded?: boolean;
   liveProjectsAdded?: boolean;
   name: string;
   avatar: string;
@@ -202,6 +203,9 @@ export interface BlogPost {
   excerpt: Record<Language, string>;
   date: string;
   category: string;
+  /** DOI or publisher page. */
+  link?: string;
+  pdf?: string;
 }
 
 export interface Message {

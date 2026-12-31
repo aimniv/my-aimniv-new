@@ -11,24 +11,25 @@ const COPY = {
   en: {
     hey: "Hey, I'm", from: 'from', experience: 'Experience', projects: 'Projects', certificates: 'Certificates', allProjects: 'Projects', certsNav: 'Certificates', aboutNav: 'About me',
     languages: 'Languages', work: 'Selected work', items: 'items', web: 'Web Development', backend: 'Backend',
-    mobile: 'Mobile Apps', about: 'About & Skills', education: 'Education', back: 'Back', copy: 'Copy', copied: 'Copied',
+    mobile: 'Mobile Apps', read: 'Read article', about: 'About & Skills', education: 'Education', back: 'Back', copy: 'Copy', copied: 'Copied',
     together: "Let's work together", based: 'Based in', source: 'Source code', view: 'View certificate', demo: 'Live demo',
   },
   tr: {
     hey: 'Merhaba, ben', from: '', experience: 'Deneyim', projects: 'Proje', certificates: 'Sertifika', allProjects: 'Projeler', certsNav: 'Sertifikalar', aboutNav: 'Hakkımda',
     languages: 'Dil', work: 'Seçili çalışmalar', items: 'öğe', web: 'Web Geliştirme', backend: 'Backend',
-    mobile: 'Mobil Uygulamalar', about: 'Hakkımda', education: 'Eğitim', back: 'Geri', copy: 'Kopyala', copied: 'Kopyalandı',
+    mobile: 'Mobil Uygulamalar', read: 'Makaleyi oku', about: 'Hakkımda', education: 'Eğitim', back: 'Geri', copy: 'Kopyala', copied: 'Kopyalandı',
     together: 'Birlikte çalışalım', based: 'Konum:', source: 'Kaynak kod', view: 'Sertifikayı gör', demo: 'Canlı demo',
   },
   ar: {
     hey: 'أهلاً، أنا', from: 'من', experience: 'الخبرة', projects: 'مشروع', certificates: 'شهادة', allProjects: 'المشاريع', certsNav: 'الشهادات', aboutNav: 'عني',
     languages: 'لغات', work: 'أعمال مختارة', items: 'عنصر', web: 'تطوير الويب', backend: 'الواجهات الخلفية',
-    mobile: 'تطبيقات الموبايل', about: 'عني ومهاراتي', education: 'التعليم', back: 'رجوع', copy: 'نسخ', copied: 'تم النسخ',
+    mobile: 'تطبيقات الموبايل', read: 'اقرأ المقال', about: 'عني ومهاراتي', education: 'التعليم', back: 'رجوع', copy: 'نسخ', copied: 'تم النسخ',
     together: 'لنعمل معاً', based: 'أقيم في', source: 'الكود المصدري', view: 'عرض الشهادة', demo: 'عرض حي',
   },
 };
 
 const readPage = () => window.location.hash.replace(/^#\/?/, '') || 'home';
+const isWebLink = (url?: string) => /^https?:\/\//.test(url || '');
 // Project links still set to the bare GitHub homepage are placeholders.
 const isRealLink = (url?: string) => !!url && url.replace(/\/+$/, '') !== 'https://github.com';
 
@@ -219,13 +220,22 @@ export const Site: React.FC<SiteProps> = ({
       <>
         {heading(t.blog.title)}
         <div className="cards">
-          {blogs.map(post => (
-            <article key={post.id} className="card block">
-              <div className="tags"><span className="tag">{post.category}</span><span className="tag">{post.date}</span></div>
-              <h2 style={{ marginTop: 14 }}>{post.title[lang]}</h2>
-              <p>{post.excerpt[lang]}</p>
-            </article>
-          ))}
+          {blogs.map(post => {
+            const excerpt = post.excerpt[lang] || post.excerpt.en;
+            return (
+              <article key={post.id} className="card item">
+                <div className="body">
+                <div className="tags">{[post.category, post.date].filter(Boolean).map((x, i) => <span key={i} className="tag" dir="auto">{x}</span>)}</div>
+                <h3 dir="auto">{post.title[lang] || post.title.en || post.title.tr}</h3>
+                {excerpt && <p dir="auto">{excerpt}</p>}
+                <div className="actions">
+                  {isWebLink(post.link) && <a href={post.link} target="_blank" rel="noopener noreferrer">{c.read}</a>}
+                  {post.pdf && <a href={post.pdf} target="_blank" rel="noopener noreferrer">PDF</a>}
+                </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </>
     );
@@ -319,6 +329,7 @@ export const Site: React.FC<SiteProps> = ({
             <div className="links">
               <button className="link" onClick={() => go('projects')}>{c.allProjects}</button>
               <button className="link" onClick={() => go('about')}>{c.aboutNav}</button>
+              {blogs.length > 0 && <button className="link" onClick={() => go('blog')}>{t.blog.title}</button>}
               <button className="link" onClick={() => go('education')}>{c.certsNav}</button>
               <button className="link" onClick={() => go('contact')}>{t.nav.contact}</button>
               <button className="theme" onClick={toggleTheme} aria-label={light ? 'Dark mode' : 'Light mode'}>

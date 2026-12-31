@@ -3,6 +3,7 @@
 import {
   INITIAL_PROFILE, INITIAL_ACADEMICS, INITIAL_SKILLS, INITIAL_CONTACT,
   OLD_BIO_PARAGRAPHS, OLD_LOCATION, OLD_CERTIFICATES, OLD_LINKEDIN, LIVE_PROJECTS,
+  BLOG_POSTS, SAMPLE_POST_TITLES,
 } from './constants';
 import { SiteContent } from './contentSync';
 
@@ -33,6 +34,12 @@ export const upgradeContent = (c: SiteContent): SiteContent => {
     const missing = LIVE_PROJECTS.filter(p => !c.projects!.some(x => x.id === p.id || x.demo === p.demo));
     next.projects = [...missing, ...c.projects];
     next.profile = { ...next.profile, liveProjectsAdded: true };
+  }
+  // Same for the published articles, which replace the sample posts.
+  if (next.profile && !next.profile.articlesAdded && c.blogs) {
+    const own = c.blogs.filter(x => !SAMPLE_POST_TITLES.includes(x.title?.en) && !BLOG_POSTS.some(a => a.link === x.link));
+    next.blogs = [...BLOG_POSTS, ...own];
+    next.profile = { ...next.profile, articlesAdded: true };
   }
   if (c.skills) {
     const { aiTools, aiMl, spoken } = INITIAL_SKILLS;
