@@ -396,7 +396,7 @@ double ema = iMA(_Symbol, 20);`,
   focus: ['Full-Stack', 'AI', 'Computer Vision', 'RAG'],
   speaks: ['Arabic', 'Turkish', 'English'],
 };`,
-  cvUrl: "/Aymen_Ibrahim_Hammood_CV.pdf",
+  cvUrl: "/Aymen_Ibrahim_Hammood_CV.pdf?v=2",
   heroGreeting: {
     tr: "Merhaba, ben Aymen!",
     en: "Hi, I'm Aymen!",

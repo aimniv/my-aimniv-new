@@ -7,6 +7,8 @@ import {
 import { SiteContent } from './contentSync';
 
 const OLD_CV_URL = 'https://aimnux.netlify.app/aymen_ibrahim_hmood_cv.pdf';
+// The same file without its version: browsers cache it for hours, so a new CV needs a new address.
+const UNVERSIONED_CV_URL = '/Aymen_Ibrahim_Hammood_CV.pdf';
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export const upgradeContent = (c: SiteContent): SiteContent => {
@@ -16,6 +18,7 @@ export const upgradeContent = (c: SiteContent): SiteContent => {
   if (c.profile) {
     const { role, liveCode, codeCard, logo } = INITIAL_PROFILE;
     next.profile = { role, liveCode, codeCard, logo, ...c.profile };
+    if (next.profile.cvUrl === UNVERSIONED_CV_URL) next.profile.cvUrl = INITIAL_PROFILE.cvUrl;
     if (legacy) {
       if (!next.profile.cvUrl || next.profile.cvUrl === OLD_CV_URL) next.profile.cvUrl = INITIAL_PROFILE.cvUrl;
       if (same(next.profile.bioParagraphs, OLD_BIO_PARAGRAPHS)) next.profile.bioParagraphs = INITIAL_PROFILE.bioParagraphs;
