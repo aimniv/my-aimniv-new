@@ -19,7 +19,7 @@ export const translations: Record<Language, TranslationSchema> = {
       lang_english: "İngilizce",
       biographyGreeting: "Merhaba,",
       biographyParagraphs: [
-        "Aymen Ibrahim Hmood, İskenderun Teknik Üniversitesi Bilgisayar Mühendisliği bölümünde öğrenim gören, yapay zekâ, yazılım geliştirme ve veri analitiği alanlarına ilgi duyan bir mühendis adayıdır. Teknolojiye olan tutkusu ve sürekli öğrenme isteği sayesinde akademik ve profesyonel gelişimini kararlılıkla sürdürmektedir.",
+        "Aymen Ibrahim Hammood, İskenderun Teknik Üniversitesi Bilgisayar Mühendisliği bölümünde öğrenim gören, yapay zekâ, yazılım geliştirme ve veri analitiği alanlarına ilgi duyan bir mühendis adayıdır. Teknolojiye olan tutkusu ve sürekli öğrenme isteği sayesinde akademik ve profesyonel gelişimini kararlılıkla sürdürmektedir.",
         "Web teknolojileri, yapay zekâ uygulamaları, makine öğrenmesi ve veri analizi konularında projeler geliştirmekte; React, JavaScript ve Python gibi modern teknolojileri kullanarak yenilikçi çözümler üretmektedir. Özellikle akademik araştırmalar, yapay zekâ destekli sistemler ve kullanıcı odaklı yazılım geliştirme alanlarında çalışmalar yürütmektedir.",
         "Aymen, teknik bilgi ve becerilerini toplumsal faydaya dönüştürmeyi hedefleyen, ekip çalışmasına yatkın, analitik düşünebilen ve problem çözme yeteneği güçlü bir öğrencidir. Aynı zamanda öğrenci topluluklarında aktif rol alarak liderlik, organizasyon ve iletişim becerilerini geliştirmektedir.",
         "Gelecekte yapay zekâ ve yazılım mühendisliği alanlarında uzmanlaşmayı, uluslararası projelerde yer almayı ve teknoloji aracılığıyla topluma değer katan çözümler üretmeyi amaçlamaktadır."
@@ -74,7 +74,7 @@ export const translations: Record<Language, TranslationSchema> = {
       lang_english: "English",
       biographyGreeting: "Hi,",
       biographyParagraphs: [
-        "Aymen Ibrahim Hmood is a Computer Engineering student at Iskenderun Technical University with a strong passion for Artificial Intelligence, Software Development, and Data Analytics. Driven by curiosity and continuous learning, he is committed to advancing both his academic and professional skills in the field of technology.",
+        "Aymen Ibrahim Hammood is a Computer Engineering student at Iskenderun Technical University with a strong passion for Artificial Intelligence, Software Development, and Data Analytics. Driven by curiosity and continuous learning, he is committed to advancing both his academic and professional skills in the field of technology.",
         "He actively develops projects related to web technologies, artificial intelligence, machine learning, and data analysis, utilizing modern technologies such as React, JavaScript, and Python. His interests particularly focus on academic research, AI-powered systems, and user-centered software solutions.",
         "Aymen is recognized for his analytical thinking, problem-solving abilities, teamwork skills, and dedication to creating technology-driven solutions that generate positive social impact. In addition to his technical activities, he actively participates in student organizations, enhancing his leadership, communication, and organizational capabilities.",
         "His long-term goal is to specialize in Artificial Intelligence and Software Engineering, contribute to international projects, and develop innovative technologies that create meaningful value for society."

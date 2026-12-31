@@ -11,6 +11,10 @@ const OLD_CV_URL = 'https://aimnux.netlify.app/aymen_ibrahim_hmood_cv.pdf';
 const UNVERSIONED_CV_URL = '/Aymen_Ibrahim_Hammood_CV.pdf';
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
+// Saved text still spelling the surname the old way. Only the full name is replaced,
+// so the email address stays as it is.
+const fixName = <T,>(v: T): T => JSON.parse(JSON.stringify(v).replaceAll('Aymen Ibrahim Hmood', 'Aymen Ibrahim Hammood'));
+
 export const upgradeContent = (c: SiteContent): SiteContent => {
   // Only content from before the redesign has no role on the profile.
   const legacy = !c.profile?.role;
@@ -42,5 +46,5 @@ export const upgradeContent = (c: SiteContent): SiteContent => {
     if (legacy && same(next.contact.location, OLD_LOCATION)) next.contact.location = INITIAL_CONTACT.location;
   }
   if (legacy && c.certificates && same(c.certificates, OLD_CERTIFICATES)) next.certificates = [];
-  return next;
+  return fixName(next);
 };

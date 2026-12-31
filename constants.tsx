@@ -364,7 +364,7 @@ export const INITIAL_CERTIFICATES: CertificateItem[] = [];
 export const CERTIFICATES = INITIAL_CERTIFICATES;
 
 export const INITIAL_PROFILE: SiteProfile = {
-  name: "Aymen Ibrahim Hmood",
+  name: "Aymen Ibrahim Hammood",
   avatar: "https://i.imageupload.app/0efdab01b10f156789ab.jpeg",
   title: "Bilgisayar Mühendisi",
   signature: "Aymen Ibrahim",
@@ -507,13 +507,13 @@ export const COURSES: Course[] = [
 // Earlier defaults. Saved content that still holds them is moved to the current ones.
 export const OLD_BIO_PARAGRAPHS = {
     tr: [
-      "Aymen Ibrahim Hmood, İskenderun Teknik Üniversitesi Bilgisayar Mühendisliği mezuniyeti yolunda, yapay zekâ, yazılım geliştirme ve veri analitiği alanlarına ilgi duyan bir bilgisayar mühendisidir. Teknolojiye olan tutkusu ve sürekli öğrenme isteği sayesinde akademik ve profesyonel gelişimini kararlılıkla sürdürmektedir.",
+      "Aymen Ibrahim Hammood, İskenderun Teknik Üniversitesi Bilgisayar Mühendisliği mezuniyeti yolunda, yapay zekâ, yazılım geliştirme ve veri analitiği alanlarına ilgi duyan bir bilgisayar mühendisidir. Teknolojiye olan tutkusu ve sürekli öğrenme isteği sayesinde akademik ve profesyonel gelişimini kararlılıkla sürdürmektedir.",
       "Web teknolojileri, yapay zekâ uygulamaları, makine öğrenmesi ve veri analizi konularında projeler geliştirmekte; React, JavaScript ve Python gibi modern teknolojileri kullanarak yenilikçi çözümler üretmektedir. Özellikle akademik araştırmalar, yapay zekâ destekli sistemler ve kullanıcı odaklı yazılım geliştirme alanlarında çalışmalar yürütmektedir.",
       "Aymen, teknik bilgi ve becerilerini toplumsal faydaya dönüştürmeyi hedefleyen, ekip çalışmasına yatkın, analitik düşünebilen ve problem çözme yeteneği güçlü bir profesyoneldir. Aynı zamanda öğrenci ve teknoloji topluluklarında aktif rol alarak liderlik, organizasyon ve iletişim becerilerini sergilemektedir.",
       "Gelecekte yapay zekâ ve yazılım mühendisliği alanlarında uzmanlaşmayı, uluslararası projelerde yer almayı ve teknoloji aracılığıyla topluma değer katan çözümler üretmeyi amaçlamaktadır."
     ],
     en: [
-      "Aymen Ibrahim Hmood is a passionate Computer Engineer focused on Artificial Intelligence, Software Development, and Data Analytics from Iskenderun Technical University. Driven by curiosity and continuous learning, he is committed to advancing both his academic and professional skills in technology.",
+      "Aymen Ibrahim Hammood is a passionate Computer Engineer focused on Artificial Intelligence, Software Development, and Data Analytics from Iskenderun Technical University. Driven by curiosity and continuous learning, he is committed to advancing both his academic and professional skills in technology.",
       "He actively develops projects related to web technologies, artificial intelligence, machine learning, and data analysis, utilizing modern technologies such as React, JavaScript, and Python. His interests particularly focus on academic research, AI-powered systems, and user-centered software solutions.",
       "Aymen is recognized for his analytical thinking, problem-solving abilities, teamwork skills, and dedication to creating technology-driven solutions that generate positive social impact. In addition to technical activities, he actively participates in tech organizations, enhancing his leadership and communication capabilities.",
       "His long-term goal is to specialize in Artificial Intelligence and Software Engineering, contribute to international projects, and develop innovative technologies that create meaningful value for society."
