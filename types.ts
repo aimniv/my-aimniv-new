@@ -205,6 +205,8 @@ export interface BlogPost {
   category: string;
   /** DOI or publisher page. */
   link?: string;
+  /** The same work on Aperta. */
+  aperta?: string;
   pdf?: string;
 }
 
