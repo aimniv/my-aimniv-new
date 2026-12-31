@@ -97,6 +97,8 @@ export const Site: React.FC<SiteProps> = ({
   const home = () => go('home');
 
   const firstName = (profile.name || '').split(' ')[0];
+  // The name is stored in Latin letters; the Arabic greeting spells it in Arabic.
+  const greetName = lang === 'ar' && firstName === 'Aymen' ? 'أيمن' : firstName;
   const city = (contact.location?.[lang] || '').split(/[,،]/)[0];
   // Empty lines typed in the admin panel are dropped here.
   const clean = (list?: string[]) => (list || []).map(x => x.trim()).filter(Boolean);
@@ -294,7 +296,7 @@ export const Site: React.FC<SiteProps> = ({
             {profile.liveCode?.trim() && <pre className="live-code" aria-hidden="true" dir="ltr">{[0, 1].map(i => <span key={i}>{profile.liveCode + '\n' + profile.liveCode}</span>)}</pre>}
             {profile.avatar && <img className="portrait" src={profile.avatar} alt={profile.name} />}
           </div>
-          {firstName && <h2 className="greet">{c.hey}<br /><span className="mark">{firstName}</span></h2>}
+          {firstName && <h2 className="greet">{c.hey}<br /><span className="mark">{greetName}</span></h2>}
           <div className="pills">
             {profile.role?.[lang] && <span className="pill"><i /> {profile.role[lang]}</span>}
             {city && <Clockface city={city} />}
