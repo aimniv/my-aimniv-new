@@ -454,6 +454,8 @@ export const INITIAL_ACADEMICS: AcademicsInfo = {
   }
 };
 
+export const OLD_LINKEDIN = 'https://www.linkedin.com/in/aymen-ibrahim-hmood-337977293/';
+
 export const INITIAL_CONTACT: ContactInfo = {
   email: "aymenibrahmood@gmail.com",
   location: {
@@ -467,7 +469,7 @@ export const INITIAL_CONTACT: ContactInfo = {
     ar: "العراق"
   },
   github: "https://github.com/aimniv/",
-  linkedin: "https://www.linkedin.com/in/aymen-ibrahim-hmood-337977293/",
+  linkedin: "https://www.linkedin.com/in/aymen-ibrahim-hammood/",
   instagram: "https://www.instagram.com/aimniv/",
   twitter: "https://x.com/aimn_ibraheem"
 };

@@ -2,7 +2,7 @@
 // from the current admin panel is returned as it is, so edits always stick.
 import {
   INITIAL_PROFILE, INITIAL_ACADEMICS, INITIAL_SKILLS, INITIAL_CONTACT,
-  OLD_BIO_PARAGRAPHS, OLD_LOCATION, OLD_CERTIFICATES, LIVE_PROJECTS,
+  OLD_BIO_PARAGRAPHS, OLD_LOCATION, OLD_CERTIFICATES, OLD_LINKEDIN, LIVE_PROJECTS,
 } from './constants';
 import { SiteContent } from './contentSync';
 
@@ -34,6 +34,8 @@ export const upgradeContent = (c: SiteContent): SiteContent => {
   if (c.academics) next.academics = { experience: INITIAL_ACADEMICS.experience, ...c.academics };
   if (c.contact) {
     next.contact = { ...INITIAL_CONTACT, ...c.contact };
+    // Saved content still holding the previous LinkedIn address gets the new one.
+    if (next.contact.linkedin === OLD_LINKEDIN) next.contact.linkedin = INITIAL_CONTACT.linkedin;
     if (legacy && same(next.contact.location, OLD_LOCATION)) next.contact.location = INITIAL_CONTACT.location;
   }
   if (legacy && c.certificates && same(c.certificates, OLD_CERTIFICATES)) next.certificates = [];
