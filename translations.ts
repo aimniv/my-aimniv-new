@@ -28,7 +28,7 @@ export const translations: Record<Language, TranslationSchema> = {
     },
     projects: { title: "Projelerim", viewAll: "Hepsini Gör", github: "GitHub", demo: "Canlı Demo", filterAll: "Hepsi", filterWeb: "Web", filterMobile: "Mobil", filterBackend: "Backend" },
     courses: { title: "Online Kurslarım", price: "Ücret", duration: "Süre", enroll: "Kayıt Ol" },
-    blog: { title: "Blog & Yazılar", readMore: "Devamını Oku", latestPosts: "Son Yazılar" },
+    blog: { title: "Makaleler", readMore: "Devamını Oku", latestPosts: "Son Yazılar" },
     academics: { title: "Akademik Çalışmalar", education: "Eğitim", degree: "BİLGİSAYAR MÜHENDİSİ", uni: "İskenderun Teknik Üniversitesi", year: "2022 - Mezuniyet: Haziran 2026", certificates: "Sertifikalar ve Başarılar", courses: "Önemli Dersler: Yazılım Mühendisliği, Veri Yapıları, Ağ Sistemleri, Veritabanları" },
     contact: { title: "İletişim", infoTitle: "İletişim Bilgileri", location: "İskenderun, Hatay", nationality: "Irak", formTitle: "Mesaj Gönderin", name: "İsim", email: "E-posta", message: "Mesaj", send: "Gönder", success: "Mesajınız başarıyla gönderildi!", emailLabel: "E-posta", locationLabel: "Adres", connectTitle: "Hadi Bağlantı Kuralım" },
     game: { 
@@ -83,7 +83,7 @@ export const translations: Record<Language, TranslationSchema> = {
     },
     projects: { title: "My Projects", viewAll: "View All", github: "GitHub", demo: "Live Demo", filterAll: "All", filterWeb: "Web", filterMobile: "Mobile", filterBackend: "Backend" },
     courses: { title: "Online Courses", price: "Price", duration: "Duration", enroll: "Enroll Now" },
-    blog: { title: "Blog & Articles", readMore: "Read More", latestPosts: "Latest Posts" },
+    blog: { title: "Articles", readMore: "Read More", latestPosts: "Latest Posts" },
     academics: { title: "Academics", education: "Education", degree: "COMPUTER ENGINEER", uni: "Iskenderun Technical University", year: "2022 - Graduation: June 2026", certificates: "Certificates & Achievements", courses: "Core Courses: Software Engineering, Data Structures, Network Systems, Databases" },
     contact: { title: "Contact", infoTitle: "Contact Info", location: "Iskenderun, Hatay", nationality: "Iraq", formTitle: "Send a Message", name: "Name", email: "Email", message: "Message", send: "Send", success: "Your message has been sent successfully!", emailLabel: "Email", locationLabel: "Located at", connectTitle: "Let's Connect" },
     game: { 
@@ -138,7 +138,7 @@ export const translations: Record<Language, TranslationSchema> = {
     },
     projects: { title: "مشاريعي", viewAll: "عرض الكل", github: "GitHub", demo: "عرض حي", filterAll: "الكل", filterWeb: "ويب", filterMobile: "موبايل", filterBackend: "خلفية" },
     courses: { title: "دورات تدريبية", price: "السعر", duration: "المدة", enroll: "سجل الآن" },
-    blog: { title: "المدونة والمقالات", readMore: "اقرأ المزيد", latestPosts: "آخر المقالات" },
+    blog: { title: "المقالات", readMore: "اقرأ المزيد", latestPosts: "آخر المقالات" },
     academics: { title: "الدراسة الأكاديمية", education: "التعليم", degree: "مهندس حاسوب", uni: "جامعة اسكندرون التقنية", year: "2022 - التخرج: يونيو 2026", certificates: "الشهادات والإنجازات", courses: "المواد الأساسية: هندسة البرمجيات، هياكل البيانات، أنظمة الشبكات، قواعد البيانات" },
     contact: { title: "اتصل بي", infoTitle: "معلومات الاتصال", location: "اسكندرون، هاتاي", nationality: "العراق", formTitle: "أرسل رسالة", name: "الاسم", email: "البريد الإلكتروني", message: "الرسالة", send: "إرسال", success: "تم إرسال رسالتك بنجاح!", emailLabel: "البريد الإلكتروني", locationLabel: "الموقع", connectTitle: "لنبدأ التواصل" },
     game: { 

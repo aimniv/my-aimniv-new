@@ -225,7 +225,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = props => {
   const clearAll = async () => {
     if (!await ask('Sitedeki BÜTÜN içerik (yazılar, fotoğraflar, listeler) silinsin mi? Kaydetmeden kalıcı olmaz.')) return;
     setProfile({
-      name: '', title: '', signature: '', avatar: '', cvUrl: '', logo: '', liveCode: '', codeCard: '', liveProjectsAdded: true,
+      name: '', title: '', signature: '', avatar: '', cvUrl: '', logo: '', liveCode: '', codeCard: '', liveProjectsAdded: true, articlesAdded: true,
       role: emptyText(), heroGreeting: emptyText(), heroDescription: emptyText(), bioGreeting: emptyText(),
       bioParagraphs: { tr: [], en: [], ar: [] },
     });
@@ -254,7 +254,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = props => {
     { id: 'education', label: 'Eğitim & Deneyim', icon: '🎓', count: experience.length },
     { id: 'skills', label: 'Yetenekler & Diller', icon: '🧠' },
     { id: 'code', label: 'Kod Animasyonu', icon: '💻' },
-    { id: 'blogs', label: 'Blog & Yazılar', icon: '✍️', count: blogs.length },
+    { id: 'blogs', label: 'Makaleler', icon: '✍️', count: blogs.length },
     { id: 'announcements', label: 'Duyuru Bandı', icon: '📣', count: announcements.length },
     { id: 'contact', label: 'İletişim & Sosyal', icon: '✉️' },
     { id: 'backup', label: 'Yedek & Temizlik', icon: '🧹' },
@@ -434,14 +434,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = props => {
 
             {tab === 'blogs' && (
               <Items<BlogPost>
-                list={blogs} setList={setBlogs} addLabel="Yeni yazı"
+                list={blogs} setList={setBlogs} addLabel="Yeni makale"
                 summary={x => ({ title: x.title.tr || x.title.en, note: x.date })}
-                create={() => ({ id: Date.now(), title: emptyText(), excerpt: emptyText(), date: new Date().toISOString().split('T')[0], category: '' })}
+                create={() => ({ id: Date.now(), title: emptyText(), excerpt: emptyText(), date: new Date().toISOString().split('T')[0], category: '', link: '', pdf: '' })}
               >
                 {(post, change) => (
                   <>
                     <Tri label="Başlık" value={post.title} onChange={title => change({ title })} />
                     <Tri label="Özet" rows={3} value={post.excerpt} onChange={excerpt => change({ excerpt })} />
+                    <Field label="Makale bağlantısı (DOI vb.)" value={post.link} placeholder="https://doi.org/..." onChange={link => change({ link })} />
+                    <PhotoField label="Makale dosyası (PDF)" pdf value={post.pdf} onChange={pdf => change({ pdf })} />
                     <div className="grid grid-cols-2 gap-3">
                       <Field label="Kategori" value={post.category} onChange={category => change({ category })} />
                       <Field label="Tarih" value={post.date} onChange={date => change({ date })} />

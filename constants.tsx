@@ -330,21 +330,23 @@ export const PROJECTS: Project[] = [
   }
 ];
 
+// Sample posts the site shipped with; saved content still holding them drops them.
+export const SAMPLE_POST_TITLES = ["What's New in React 19", 'Benefits of Using TypeScript'];
+
+const article = (record: number, title: string, category = 'Technical report'): BlogPost => ({
+  id: record,
+  title: { tr: title, en: title, ar: title },
+  excerpt: { tr: '', en: '', ar: '' },
+  date: '2026',
+  category,
+  link: `https://doi.org/10.5281/zenodo.${record}`,
+});
+
 export const BLOG_POSTS: BlogPost[] = [
-  {
-    id: 1,
-    title: { tr: "React 19 ile Gelen Yenilikler", en: "What's New in React 19", ar: "ما الجديد في React 19" },
-    excerpt: { tr: "React 19 sürümüyle gelen yeni özellikler ve performans iyileştirmeleri.", en: "New features and performance improvements coming with React 19.", ar: "الميزات الجديدة وتحسينات الأداء القادمة مع إصدار React 19." },
-    date: "2024-05-15",
-    category: "Web Development"
-  },
-  {
-    id: 2,
-    title: { tr: "TypeScript Kullanmanın Avantajları", en: "Benefits of Using TypeScript", ar: "فوائد استخدام TypeScript" },
-    excerpt: { tr: "Büyük ölçekli projelerde TypeScript kullanmanın kod kalitesine etkisi.", en: "The impact of using TypeScript on code quality in large-scale projects.", ar: "تأثير استخدام TypeScript على جودة الكود في المشاريع واسعة النطاق." },
-    date: "2024-04-20",
-    category: "Programming"
-  }
+  article(25840925, 'EchoScript AI: Browser-Based Meeting Transcription and Analysis with a Multimodal Large Language Model'),
+  article(25841442, 'Auditing a Retail Gold Breakout Expert Advisor: Rule Specification, Code Review, Backtest Evidence and Simulation under a No-Edge Benchmark'),
+  article(25846360, 'Frozen InceptionResNetV2 Features for Plant Seedling Classification: A Reproduction with Error and Training-Length Analysis'),
+  article(25846394, 'Classifying the Front and Back of Tunisian Dinar Banknotes with MobileNetV2: Design, Label Scheme and Evaluation Protocol', 'Technical report (study protocol)'),
 ];
 
 export const SKILLS: SkillsData = {
