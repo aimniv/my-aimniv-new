@@ -436,13 +436,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = props => {
               <Items<BlogPost>
                 list={blogs} setList={setBlogs} addLabel="Yeni makale"
                 summary={x => ({ title: x.title.tr || x.title.en, note: x.date })}
-                create={() => ({ id: Date.now(), title: emptyText(), excerpt: emptyText(), date: new Date().toISOString().split('T')[0], category: '', link: '', pdf: '' })}
+                create={() => ({ id: Date.now(), title: emptyText(), excerpt: emptyText(), date: new Date().toISOString().split('T')[0], category: '', link: '', aperta: '', pdf: '' })}
               >
                 {(post, change) => (
                   <>
                     <Tri label="Başlık" value={post.title} onChange={title => change({ title })} />
                     <Tri label="Özet" rows={3} value={post.excerpt} onChange={excerpt => change({ excerpt })} />
                     <Field label="Makale bağlantısı (DOI vb.)" value={post.link} placeholder="https://doi.org/..." onChange={link => change({ link })} />
+                    <Field label="Aperta bağlantısı" value={post.aperta} placeholder="https://aperta.ulakbim.gov.tr/records/..." onChange={aperta => change({ aperta })} />
                     <PhotoField label="Makale dosyası (PDF)" pdf value={post.pdf} onChange={pdf => change({ pdf })} />
                     <div className="grid grid-cols-2 gap-3">
                       <Field label="Kategori" value={post.category} onChange={category => change({ category })} />

@@ -333,20 +333,21 @@ export const PROJECTS: Project[] = [
 // Sample posts the site shipped with; saved content still holding them drops them.
 export const SAMPLE_POST_TITLES = ["What's New in React 19", 'Benefits of Using TypeScript'];
 
-const article = (record: number, title: string, category = 'Technical report'): BlogPost => ({
+const article = (record: number, apertaRecord: number, title: string, category = 'Technical report'): BlogPost => ({
   id: record,
   title: { tr: title, en: title, ar: title },
   excerpt: { tr: '', en: '', ar: '' },
   date: '2026',
   category,
   link: `https://doi.org/10.5281/zenodo.${record}`,
+  aperta: `https://aperta.ulakbim.gov.tr/records/${apertaRecord}`,
 });
 
 export const BLOG_POSTS: BlogPost[] = [
-  article(25840925, 'EchoScript AI: Browser-Based Meeting Transcription and Analysis with a Multimodal Large Language Model'),
-  article(25841442, 'Auditing a Retail Gold Breakout Expert Advisor: Rule Specification, Code Review, Backtest Evidence and Simulation under a No-Edge Benchmark'),
-  article(25846360, 'Frozen InceptionResNetV2 Features for Plant Seedling Classification: A Reproduction with Error and Training-Length Analysis'),
-  article(25846394, 'Classifying the Front and Back of Tunisian Dinar Banknotes with MobileNetV2: Design, Label Scheme and Evaluation Protocol', 'Technical report (study protocol)'),
+  article(25840925, 304286, 'EchoScript AI: Browser-Based Meeting Transcription and Analysis with a Multimodal Large Language Model'),
+  article(25841442, 304288, 'Auditing a Retail Gold Breakout Expert Advisor: Rule Specification, Code Review, Backtest Evidence and Simulation under a No-Edge Benchmark'),
+  article(25846360, 304290, 'Frozen InceptionResNetV2 Features for Plant Seedling Classification: A Reproduction with Error and Training-Length Analysis'),
+  article(25846394, 304292, 'Classifying the Front and Back of Tunisian Dinar Banknotes with MobileNetV2: Design, Label Scheme and Evaluation Protocol', 'Technical report (study protocol)'),
 ];
 
 export const SKILLS: SkillsData = {

@@ -229,7 +229,8 @@ export const Site: React.FC<SiteProps> = ({
                 <h3 dir="auto">{post.title[lang] || post.title.en || post.title.tr}</h3>
                 {excerpt && <p dir="auto">{excerpt}</p>}
                 <div className="actions">
-                  {isWebLink(post.link) && <a href={post.link} target="_blank" rel="noopener noreferrer">{c.read}</a>}
+                  {isWebLink(post.link) && <a href={post.link} target="_blank" rel="noopener noreferrer">{post.link!.includes('doi.org/') ? 'DOI' : c.read}</a>}
+                  {isWebLink(post.aperta) && <a href={post.aperta} target="_blank" rel="noopener noreferrer">Aperta</a>}
                   {post.pdf && <a href={post.pdf} target="_blank" rel="noopener noreferrer">PDF</a>}
                 </div>
                 </div>

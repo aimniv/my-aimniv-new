@@ -41,6 +41,13 @@ export const upgradeContent = (c: SiteContent): SiteContent => {
     next.blogs = [...BLOG_POSTS, ...own];
     next.profile = { ...next.profile, articlesAdded: true };
   }
+  // Articles saved before the Aperta links get them; a link cleared in the panel stays empty.
+  if (next.blogs) {
+    next.blogs = next.blogs.map(x => {
+      const known = x.aperta === undefined && BLOG_POSTS.find(a => a.link === x.link);
+      return known ? { ...x, aperta: known.aperta } : x;
+    });
+  }
   if (c.skills) {
     const { aiTools, aiMl, spoken } = INITIAL_SKILLS;
     next.skills = { aiTools, aiMl, spoken, ...c.skills };
